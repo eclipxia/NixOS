@@ -1,8 +1,8 @@
 # Virtual hardware, networking, users and SSH for the Hetzner Cloud VPS.
 { lib, modulesPath, username, ... }:
 let
-  # Public half of ~/.ssh/id_hetzner. Never put the private key here.
-  sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODTwpsmKhTNRXcN2ya2GD2qPGTYDCR2IcImWnHI8MHx hetzner";
+  # Public half of ~/.ssh/id_hetzner_fedora. Never put the private key here.
+  sshKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFwyZ0Ak4A+nXtedQEIfL+I+oQo69/JtIRiPqx2e/m2E hetzner";
 in
 {
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
