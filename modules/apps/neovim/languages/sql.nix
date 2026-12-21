@@ -10,7 +10,21 @@
 }:
 let
   cfg = config.myConfig.apps.neovim.languages.sql;
-  inherit (lib.generators) mkLuaInline;
+  inherit (lib.generators) mkLuaInline toLua;
+  inherit (cfg) dialect;
+  isTsql = dialect == "tsql";
+  # sqls driver used when a buffer has no .sqls.json and no `-- pgsql` style
+  # marker. T-SQL gets none: sqls' mssql driver is broken, SQL Server goes
+  # through sqlserver-nvim instead.
+  defaultDriver =
+    {
+      tsql = null;
+      ansi = null;
+      postgres = "postgresql";
+      mysql = "mysql";
+      sqlite = "sqlite3";
+    }
+    .${dialect};
   preload = name: code: ''
     package.preload["${name}"] = function(...)
     ${code}
@@ -797,83 +811,91 @@ let
 
   # sqls: per-project .sqls.json, T-SQL skip, GODEBUG.
   sqlsConfig = ''
-    			vim.lsp.config("sqls", {
-    				-- Don't even start sqls on T-SQL buffers (GO batches, DECLARE @x,
-    				-- `-- tsql` marker): its mssql driver is broken and it has no
-    				-- connection there anyway. Skipping on_dir() prevents the start.
-    				root_dir = function(bufnr, on_dir)
-    					for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) do
-    						local l = line:lower()
-    						if
-    							l:match("^%s*go%s*$")
-    							or l:match("^%s*declare%s+@")
-    							or l:match("^%s*%-%-%s*t?sql%s*$")
-    							or l:match("^%s*%-%-%s*mssql%s*$")
-    						then
-    							return
-    						end
-    					end
-    					local root = vim.fs.root(bufnr, { ".sqls.json", "config.yml", ".git" })
-    					if root then
-    						on_dir(root)
-    					end
-    				end,
-    				-- Go 1.23+ rejects certs with a negative serial number, which is
-    				-- exactly what azure-sql-edge self-signs on first boot, so every
-    				-- connection dies in the TLS handshake. Opt this process back into
-    				-- the old behaviour rather than relying on GODEBUG from the shell.
-    				cmd_env = { GODEBUG = "x509negativeserial=1" },
-    				before_init = function(params, config)
-    					local root = config.root_dir
-    					if root == nil or root == vim.NIL then
-    						root = params.rootPath
-    					end
-    					if root == nil or root == vim.NIL then
-    						return
-    					end
-    					local file = root .. "/.sqls.json"
-    					if vim.fn.filereadable(file) == 1 then
-    						local ok, conn = pcall(vim.json.decode, table.concat(vim.fn.readfile(file), "\n"))
-    						if not ok then
-    							vim.notify("sqls: bad .sqls.json: " .. tostring(conn), vim.log.levels.ERROR)
-    							return
-    						end
+        			vim.lsp.config("sqls", {
+        				-- Don't even start sqls on T-SQL buffers (GO batches, DECLARE @x,
+        				-- `-- tsql` marker): its mssql driver is broken and it has no
+        				-- connection there anyway. Skipping on_dir() prevents the start.
+        				root_dir = function(bufnr, on_dir)
+        					for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)) do
+        						local l = line:lower()
+        						if
+        							l:match("^%s*go%s*$")
+        							or l:match("^%s*declare%s+@")
+        							or l:match("^%s*%-%-%s*t?sql%s*$")
+        							or l:match("^%s*%-%-%s*mssql%s*$")
+        						then
+        							return
+        						end
+        					end
+        					local root = vim.fs.root(bufnr, { ".sqls.json", "config.yml", ".git" })
+        					if root then
+        						on_dir(root)
+        					end
+        				end,
+        				-- Go 1.23+ rejects certs with a negative serial number, which is
+        				-- exactly what azure-sql-edge self-signs on first boot, so every
+        				-- connection dies in the TLS handshake. Opt this process back into
+        				-- the old behaviour rather than relying on GODEBUG from the shell.
+        				cmd_env = { GODEBUG = "x509negativeserial=1" },
+        				before_init = function(params, config)
+        					local root = config.root_dir
+        					if root == nil or root == vim.NIL then
+        						root = params.rootPath
+        					end
+        					if root == nil or root == vim.NIL then
+        						return
+        					end
+        					local file = root .. "/.sqls.json"
+        					if vim.fn.filereadable(file) == 1 then
+        						local ok, conn = pcall(vim.json.decode, table.concat(vim.fn.readfile(file), "\n"))
+        						if not ok then
+        							vim.notify("sqls: bad .sqls.json: " .. tostring(conn), vim.log.levels.ERROR)
+        							return
+        						end
+        						params.initializationOptions = vim.tbl_extend(
+        							"force",
+        							params.initializationOptions or {},
+        							{ connectionConfig = conn }
+        						)
+        						return
+        					end
+
+        					-- No project config: fall back to a `--pgsql`/`--tsql` marker
+        					-- comment on one of the first few lines of the buffer that
+        					-- started this client, instead of silently inheriting whatever
+        					-- driver happens to be default in ~/.config/sqls/config.yml.
+        					local dialect_drivers = {
+        						pgsql = "postgresql",
+        						postgres = "postgresql",
+        						postgresql = "postgresql",
+        						tsql = "mssql",
+        						mssql = "mssql",
+        						mysql = "mysql",
+        						sqlite = "sqlite3",
+        						sqlite3 = "sqlite3",
+        					}
+        					for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, 5, false)) do
+        						local marker = line:match("^%s*%-%-%s*(%a+)%s*$")
+        						local driver = marker and dialect_drivers[marker:lower()]
+        						if driver then
+        							params.initializationOptions = vim.tbl_extend(
+        								"force",
+        								params.initializationOptions or {},
+        								{ connectionConfig = { driver = driver } }
+        							)
+        							return
+        						end
+        					end
+    					-- Dialect default: no project config and no marker comment.
+    					if vim.g.sql_default_driver then
     						params.initializationOptions = vim.tbl_extend(
     							"force",
     							params.initializationOptions or {},
-    							{ connectionConfig = conn }
+    							{ connectionConfig = { driver = vim.g.sql_default_driver } }
     						)
-    						return
     					end
-
-    					-- No project config: fall back to a `--pgsql`/`--tsql` marker
-    					-- comment on one of the first few lines of the buffer that
-    					-- started this client, instead of silently inheriting whatever
-    					-- driver happens to be default in ~/.config/sqls/config.yml.
-    					local dialect_drivers = {
-    						pgsql = "postgresql",
-    						postgres = "postgresql",
-    						postgresql = "postgresql",
-    						tsql = "mssql",
-    						mssql = "mssql",
-    						mysql = "mysql",
-    						sqlite = "sqlite3",
-    						sqlite3 = "sqlite3",
-    					}
-    					for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, 5, false)) do
-    						local marker = line:match("^%s*%-%-%s*(%a+)%s*$")
-    						local driver = marker and dialect_drivers[marker:lower()]
-    						if driver then
-    							params.initializationOptions = vim.tbl_extend(
-    								"force",
-    								params.initializationOptions or {},
-    								{ connectionConfig = { driver = driver } }
-    							)
-    							return
-    						end
-    					end
-    				end,
-    			})
+        				end,
+        			})
   '';
   # sqls only parses MySQL/Postgres/SQLite style SQL; detach it on T-SQL.
   tsqlDetach = ''
@@ -999,8 +1021,28 @@ let
   '';
 in
 {
-  options.myConfig.apps.neovim.languages.sql.enable =
-    lib.mkEnableOption "SQL / SQL Server support in Neovim";
+  options.myConfig.apps.neovim.languages.sql = {
+    enable = lib.mkEnableOption "SQL support in Neovim";
+
+    dialect = lib.mkOption {
+      type = lib.types.enum [
+        "tsql"
+        "postgres"
+        "mysql"
+        "sqlite"
+        "ansi"
+      ];
+      default = "tsql";
+      description = ''
+        SQL dialect the config is tuned for. It sets the `sqlfluff --dialect`
+        used on save (this overrides a `dialect` in a project's .sqlfluff) and
+        the sqls driver used when a project has no .sqls.json. `tsql` also
+        enables the SQL Server extras: sqlserver-nvim, T-SQL keyword
+        highlighting, local signature help and sqls detaching on T-SQL
+        buffers.
+      '';
+    };
+  };
 
   config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
@@ -1014,18 +1056,22 @@ in
       extraPackages = [ pkgs.sqlfluff ];
 
       luaConfigRC.sql = inputs.nvf.lib.nvim.dag.entryAnywhere (
-        lib.concatStringsSep "\n" [
-          (preload "sql_layout" sqlLayout)
-          (preload "sql_values" sqlValues)
-          (preload "sql_signatures" sqlSignatures)
-          sqlsConfig
-          tsqlDetach
-        ]
+        lib.concatStringsSep "\n" (
+          [
+            "vim.g.sql_dialect = ${toLua { } dialect}"
+            (preload "sql_layout" sqlLayout)
+            (preload "sql_values" sqlValues)
+            (preload "sql_signatures" sqlSignatures)
+            sqlsConfig
+          ]
+          ++ lib.optional (defaultDriver != null) "vim.g.sql_default_driver = ${toLua { } defaultDriver}"
+          ++ lib.optional isTsql tsqlDetach
+        )
       );
-      extraPlugins.tsql-syntax.package = tsqlSyntax;
+      extraPlugins.tsql-syntax = lib.mkIf isTsql { package = tsqlSyntax; };
 
       # <C-s> menu: connect, run query, ... (SQL Tools Service for SQL Server)
-      extraPlugins.sqlserver-nvim = {
+      extraPlugins.sqlserver-nvim = lib.mkIf isTsql {
         package = pkgs.vimUtils.buildVimPlugin {
           pname = "sqlserver-nvim";
           version = "git";
@@ -1091,6 +1137,12 @@ in
           "align_sql_columns"
           "align_sql_values"
           "sql_layout"
+        ];
+        formatters.sqlfluff.args = [
+          "fix"
+          "--dialect"
+          dialect
+          "-"
         ];
         formatters.sqlfluff.exit_codes = [
           0

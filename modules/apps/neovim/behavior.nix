@@ -518,7 +518,7 @@ in
         local function show_signature()
         	local buf = vim.api.nvim_get_current_buf()
         	vim.api.nvim_buf_clear_namespace(buf, sig_ns, 0, -1)
-        	if vim.bo[buf].filetype == "sql" then
+        	if vim.bo[buf].filetype == "sql" and vim.g.sql_dialect == "tsql" then
         		-- mssql_ls answers signatureHelp with an empty result, so SQL buffers
         		-- use the local parser (lua/sql_signatures.lua) instead of the LSP.
         		local ok, sig = pcall(require("sql_signatures").at_cursor)

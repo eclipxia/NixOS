@@ -1,6 +1,7 @@
 # Neovim through nvf (works on NixOS and nix-darwin, no home-manager).
 #   myConfig.apps.neovim.enable = true;
 #   myConfig.apps.neovim.languages.{nix,web,csharp,java,sql}.enable = true;
+#   myConfig.apps.neovim.languages.sql.dialect = "postgres"; # default "tsql"
 { config, lib, ... }:
 {
   imports = [

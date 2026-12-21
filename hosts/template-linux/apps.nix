@@ -8,6 +8,7 @@
         csharp.enable = false;
         java.enable = false;
         sql.enable = false;
+        # sql.dialect = "tsql"; # tsql | postgres | mysql | sqlite | ansi
         python.enable = false;
         c.enable = false;
         rust.enable = false;
