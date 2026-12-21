@@ -7,5 +7,6 @@
       enable = true;
       windowManager.i3.enable = true;
     };
+    xdg.portal.config.i3.default = [ "gtk" ];
   };
 }
