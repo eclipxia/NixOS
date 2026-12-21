@@ -1,0 +1,33 @@
+# template-linux
+
+Starting point for a new x86_64 Linux machine. Every option is present and
+switched off, so it evaluates as-is and stays correct as the modules change.
+
+## New machine
+
+1. `cp -r hosts/template-linux hosts/<name>`
+2. On the machine: `nixos-generate-config --show-hardware-config > hosts/<name>/hardware-configuration.nix`
+3. Add to `flake.nix`:
+   ```nix
+   <name> = mkHost {
+     hostname = "<name>";
+     system = "x86_64-linux";
+     username = "eclipxia";
+   };
+   ```
+4. Edit the files, turning on what the machine needs:
+
+| File | What it sets |
+|---|---|
+| `system.nix` | boot loader, time zone, `stateVersion` |
+| `kernel.nix` | kernel choice, parameters, sysctl, firmware |
+| `graphics.nix` | amd / intel / nvidia drivers |
+| `desktop.nix` | window managers, audio, bluetooth, bar, printing, file managers |
+| `apps.nix` | Neovim (per language), browsers |
+| `security.nix` | firewall, AppArmor, antivirus, logs, network monitoring |
+
+5. `git add hosts/<name>` (flakes ignore untracked files), then
+   `nixos-rebuild build --flake .#<name>` and, when happy,
+   `sudo nixos-rebuild switch --flake .#<name>`.
+
+Use a hostname with letters, digits and dashes only (no underscores).
