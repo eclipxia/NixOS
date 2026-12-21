@@ -1,11 +1,12 @@
 { config, lib, ... }:
 let
-  cfg = config.myConfig.apps.neovim.languages.nix;
+  cfg = config.myConfig.apps.editors.neovim.languages.nix;
 in
 {
-  options.myConfig.apps.neovim.languages.nix.enable = lib.mkEnableOption "Nix support in Neovim";
+  options.myConfig.apps.editors.neovim.languages.nix.enable =
+    lib.mkEnableOption "Nix support in Neovim";
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim.languages.nix = {
       enable = true;
       lsp.servers = [ "nil" ];

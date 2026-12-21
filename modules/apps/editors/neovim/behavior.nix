@@ -9,7 +9,7 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim;
+  cfg = config.myConfig.apps.editors.neovim;
   inherit (lib.generators) mkLuaInline toLua;
   inherit (inputs.nvf.lib.nvim.dag) entryAnywhere;
 

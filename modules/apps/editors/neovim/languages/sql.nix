@@ -9,7 +9,7 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim.languages.sql;
+  cfg = config.myConfig.apps.editors.neovim.languages.sql;
   inherit (lib.generators) mkLuaInline toLua;
   inherit (cfg) dialect;
   isTsql = dialect == "tsql";
@@ -1021,7 +1021,7 @@ let
   '';
 in
 {
-  options.myConfig.apps.neovim.languages.sql = {
+  options.myConfig.apps.editors.neovim.languages.sql = {
     enable = lib.mkEnableOption "SQL support in Neovim";
 
     dialect = lib.mkOption {
@@ -1044,7 +1044,7 @@ in
     };
   };
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
       languages.sql = {
         enable = true;

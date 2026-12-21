@@ -6,7 +6,7 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim.languages.csharp;
+  cfg = config.myConfig.apps.editors.neovim.languages.csharp;
   # roslyn.nvim client config + stale-daemon auto-recovery.
   roslynSetup = ''
     -- set while an auto-recovery (kill stale daemon + restart client) is in
@@ -184,9 +184,10 @@ let
   '';
 in
 {
-  options.myConfig.apps.neovim.languages.csharp.enable = lib.mkEnableOption "C# support in Neovim";
+  options.myConfig.apps.editors.neovim.languages.csharp.enable =
+    lib.mkEnableOption "C# support in Neovim";
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
       languages.csharp = {
         enable = true;

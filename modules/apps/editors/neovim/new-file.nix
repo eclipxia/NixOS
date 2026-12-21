@@ -8,8 +8,8 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim;
-  inherit (config.myConfig.apps.neovim) languages;
+  cfg = config.myConfig.apps.editors.neovim;
+  inherit (config.myConfig.apps.editors.neovim) languages;
   preload = name: code: ''
     package.preload["${name}"] = function(...)
     ${code}

@@ -1,0 +1,18 @@
+# Login shell and shell config.
+{
+  myConfig.shell = {
+    defaultShell = "zsh"; # bash | zsh, null = platform default
+    bash.enable = false;
+    zsh = {
+      enable = false; # ships modules/shell/zshrc as /etc/zshrc
+      # starship.config = null; # skip the shipped modules/shell/starship.toml
+      fzg = {
+        enable = false; # fzg, fzp, fzsp project pickers
+        # searchPaths = [ "~/git" "~/Documents" ]; # where fzg looks for repos
+        # projectsDir = "~/git"; # fzp
+        # schoolDir = "~/Documents/school"; # fzsp
+      };
+      tools.enable = false; # fzf, starship, zoxide, eza, zsh plugins
+    };
+  };
+}

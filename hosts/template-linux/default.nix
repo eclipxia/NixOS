@@ -8,6 +8,8 @@
     ./kernel.nix
     ./graphics.nix
     ./gaming.nix
+    ./shell.nix
+    ./dev.nix
     ./social.nix
     ./desktop.nix
     ./apps.nix

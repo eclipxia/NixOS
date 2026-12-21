@@ -1,0 +1,16 @@
+# Language runtimes and SDKs.
+{
+  myConfig.dev = {
+    java = {
+      versions = [ ]; # any of "8" "11" "17" "21" "25", also linked at /etc/jdks/<v>
+      # default = "21"; # on PATH and JAVA_HOME; null = newest of versions
+      gradle.enable = false;
+      maven.enable = false;
+    };
+    csharp = {
+      sdks = [ ]; # any of "8.0" "9.0" "10.0"
+      runtimes = [ ]; # extra runtimes without an SDK
+      aspnetcore = [ ];
+    };
+  };
+}
