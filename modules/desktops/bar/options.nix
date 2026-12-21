@@ -5,5 +5,6 @@
   options.myConfig.desktops.bar = {
     waybar.enable = lib.mkEnableOption "Waybar (Wayland: hyprland, niri, sway)";
     polybar.enable = lib.mkEnableOption "Polybar (X11: i3)";
+    quickshell.enable = lib.mkEnableOption "the Quickshell bar from the quickshell-config input (niri)";
   };
 }

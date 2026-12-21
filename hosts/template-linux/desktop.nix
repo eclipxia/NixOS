@@ -13,6 +13,7 @@
     bar = {
       waybar.enable = false; # Wayland window managers
       polybar.enable = false; # i3
+      quickshell.enable = false; # niri, config from the quickshell-config input
     };
     printers = {
       enable = false;

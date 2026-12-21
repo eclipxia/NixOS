@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "displayctl": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793676940,
+        "narHash": "sha256-AI0IPh6Bbx7YnobJVsxY0FtXZBMsi6ZOikw4h0fAXUY=",
+        "ref": "refs/heads/main",
+        "rev": "7829997d4fd2720314bf1f60b3d0266a04841baf",
+        "revCount": 6,
+        "type": "git",
+        "url": "ssh://git@github.com/hermetic-foundation/displayctl.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/hermetic-foundation/displayctl.git"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -169,8 +189,29 @@
         "type": "github"
       }
     },
+    "quickshell-config": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797876292,
+        "narHash": "sha256-EuC2YE5+rAlwA2kaBQw1iMa3QtLJySiuHKN3A4VeKws=",
+        "owner": "eclipxia",
+        "repo": "quickshell-config",
+        "rev": "c16cd68464a02df6de18a71e9e7c37aa4764350f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "eclipxia",
+        "repo": "quickshell-config",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "displayctl": "displayctl",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
         "nvf": "nvf",
@@ -178,7 +219,8 @@
         "plugin-kitehost": "plugin-kitehost",
         "plugin-mdkite": "plugin-mdkite",
         "plugin-sqlserver": "plugin-sqlserver",
-        "plugin-table-nvim": "plugin-table-nvim"
+        "plugin-table-nvim": "plugin-table-nvim",
+        "quickshell-config": "quickshell-config"
       }
     }
   },

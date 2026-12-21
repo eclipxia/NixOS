@@ -31,6 +31,18 @@
       flake = false;
     };
 
+    # Private repo, so fetched over SSH.
+    displayctl = {
+      url = "git+ssh://git@github.com/hermetic-foundation/displayctl.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Provides the qs-bar package and module.
+    quickshell-config = {
+      url = "github:eclipxia/quickshell-config";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
