@@ -5,6 +5,7 @@
     ../desktops
     ../graphics
     ../gaming
+    ../social
     ../security
     ../kernel
   ];
