@@ -1,0 +1,11 @@
+{ config, lib, ... }:
+{
+  options.myConfig.desktops.i3.enable = lib.mkEnableOption "i3 (X11)";
+
+  config = lib.mkIf config.myConfig.desktops.i3.enable {
+    services.xserver = {
+      enable = true;
+      windowManager.i3.enable = true;
+    };
+  };
+}
