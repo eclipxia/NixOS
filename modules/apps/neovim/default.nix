@@ -1,0 +1,17 @@
+# Neovim through nvf (works on NixOS and nix-darwin, no home-manager).
+#   myConfig.apps.neovim.enable = true;
+#   myConfig.apps.neovim.languages.{nix,web,csharp,java,sql}.enable = true;
+{ config, lib, ... }:
+{
+  imports = [
+    ./core.nix
+    ./languages
+  ];
+
+  options.myConfig.apps.neovim.enable = lib.mkEnableOption "Neovim (nvf)";
+
+  config = lib.mkIf config.myConfig.apps.neovim.enable {
+    programs.nvf.enable = true;
+    environment.variables.EDITOR = "nvim";
+  };
+}
