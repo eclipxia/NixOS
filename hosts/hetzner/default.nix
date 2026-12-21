@@ -5,5 +5,6 @@
     ./disk.nix
     ./system.nix
     ./forgejo.nix
+    ./apparmor.nix
   ];
 }
