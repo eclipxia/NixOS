@@ -52,6 +52,13 @@
     {
       # sudo nixos-rebuild switch --flake .#nixos-desktop
       nixosConfigurations = {
+        # Starting point for new x86_64 machines; see hosts/template-linux/README.md.
+        template-linux = mkHost {
+          hostname = "template-linux";
+          system = "x86_64-linux";
+          username = "eclipxia";
+        };
+
         nixos-desktop = mkHost {
           hostname = "nixos-desktop";
           system = "x86_64-linux";
