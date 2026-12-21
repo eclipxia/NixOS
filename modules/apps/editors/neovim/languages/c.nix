@@ -6,12 +6,13 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim.languages.c;
+  cfg = config.myConfig.apps.editors.neovim.languages.c;
 in
 {
-  options.myConfig.apps.neovim.languages.c.enable = lib.mkEnableOption "C/C++ support in Neovim";
+  options.myConfig.apps.editors.neovim.languages.c.enable =
+    lib.mkEnableOption "C/C++ support in Neovim";
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
       languages = {
         clang = {

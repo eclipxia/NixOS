@@ -6,7 +6,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   myConfig = {
-    apps.neovim = {
+    apps.editors.neovim = {
       enable = true;
       languages = {
         nix.enable = true;

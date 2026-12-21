@@ -24,6 +24,8 @@ switched off, so it evaluates as-is and stays correct as the modules change.
 | `graphics.nix` | amd / intel / nvidia drivers |
 | `gaming.nix` | Steam, Proton, gamemode, gamescope, launchers, controllers, Sunshine |
 | `social.nix` | Signal, Telegram, Vesktop, Equibop |
+| `shell.nix` | login shell, bash, zsh (ships `modules/shell/zshrc`) |
+| `dev.nix` | Java JDKs (Gradle, Maven) and .NET SDKs for C# |
 | `desktop.nix` | window managers, audio, bluetooth, bar, printing, file managers |
 | `apps.nix` | Neovim (per language), browsers |
 | `security.nix` | firewall, AppArmor, logs, network monitoring |

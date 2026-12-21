@@ -1,6 +1,6 @@
 { ... }:
 {
-  myConfig.apps.neovim = {
+  myConfig.apps.editors.neovim = {
     enable = true;
     languages = {
       nix.enable = true;

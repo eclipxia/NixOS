@@ -6,7 +6,7 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim.languages.python;
+  cfg = config.myConfig.apps.editors.neovim.languages.python;
   inherit (lib.generators) mkLuaInline;
   # Route pylint through the active venv.
   pylintVenv = ''
@@ -46,10 +46,10 @@ let
   '';
 in
 {
-  options.myConfig.apps.neovim.languages.python.enable =
+  options.myConfig.apps.editors.neovim.languages.python.enable =
     lib.mkEnableOption "Python support in Neovim";
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
       languages.python = {
         enable = true;

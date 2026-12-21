@@ -1,4 +1,4 @@
-# Each file defines myConfig.apps.neovim.languages.<name>.enable and, when on,
+# Each file defines myConfig.apps.editors.neovim.languages.<name>.enable and, when on,
 # adds that language's LSP / formatter / linter / debugger to nvf.
 {
   imports = [

@@ -7,10 +7,10 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim;
+  cfg = config.myConfig.apps.editors.neovim;
   inherit (lib.generators) mkLuaInline;
 
-  inherit (config.myConfig.apps.neovim) languages;
+  inherit (config.myConfig.apps.editors.neovim) languages;
   fromInput =
     pname: src:
     pkgs.vimUtils.buildVimPlugin {

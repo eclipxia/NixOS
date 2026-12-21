@@ -9,7 +9,7 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim.languages.java;
+  cfg = config.myConfig.apps.editors.neovim.languages.java;
   inherit (lib.generators) mkLuaInline;
   ext = pkgs.vscode-extensions.vscjava;
   preload = name: code: ''
@@ -632,9 +632,10 @@ let
   };
 in
 {
-  options.myConfig.apps.neovim.languages.java.enable = lib.mkEnableOption "Java support in Neovim";
+  options.myConfig.apps.editors.neovim.languages.java.enable =
+    lib.mkEnableOption "Java support in Neovim";
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
       languages.java = {
         enable = true;

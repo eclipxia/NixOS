@@ -1,0 +1,123 @@
+stty -ixon
+unset SSH_AGENT_PID
+unset SSH_AUTH_SOCK
+bindkey -v
+
+# completion system (must come before fzf-tab)
+FPATH=/usr/share/zsh/site-functions:$FPATH
+[[ -n "$(command -v brew)" ]] && FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
+autoload -Uz compinit
+mkdir -p ~/.zsh/cache
+compinit -d ~/.zsh/cache/zcompdump
+zmodload zsh/complist
+zstyle ':completion:*' menu no
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+# drop the green/blue backgrounds LS_COLORS gives world-writable (ow/tw) and sticky (st) dirs
+_lsc=(${(s.:.)LS_COLORS})
+_lsc=(${_lsc:#(tw|ow|st)=*} 'tw=01;34' 'ow=01;34' 'st=01;34')
+zstyle ':completion:*' list-colors $_lsc
+export LS_COLORS=${(j.:.)_lsc}
+unset _lsc
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always --icons=always $realpath 2>/dev/null'
+
+# fzf colors (explicit hex: kitty's color8 is black on a black bg, so defaults vanish)
+export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
+--color=fg:#abb2bf,bg:#000000,hl:#4aa5f0 \
+--color=fg+:#e6e6e6,bg+:#2c313a,hl+:#61afef \
+--color=info:#d18f52,prompt:#c162de,pointer:#e05561 \
+--color=marker:#8cc265,spinner:#42b3c2,header:#5c6370 \
+--color=border:#3e4451,gutter:#000000,label:#abb2bf,query:#e6e6e6"
+
+# fzf keybindings first, then fzf-tab, then plugins that wrap widgets
+# The NIX_* variables are set by the nix config (myConfig.shell.zsh.tools);
+# without them the plugins are looked up in the home directory / brew / distro.
+(( $+commands[fzf] )) && source <(fzf --zsh)
+[[ -r ${NIX_FZF_TAB:-$HOME/fzf-tab}/fzf-tab.plugin.zsh ]] &&
+	source ${NIX_FZF_TAB:-$HOME/fzf-tab}/fzf-tab.plugin.zsh
+if [[ -n $NIX_ZSH_AUTOSUGGESTIONS && -r $NIX_ZSH_AUTOSUGGESTIONS/zsh-autosuggestions.zsh ]]; then
+source $NIX_ZSH_AUTOSUGGESTIONS/zsh-autosuggestions.zsh
+elif type brew &>/dev/null && [[ -r $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+elif [[ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+fi
+[[ -r ${NIX_FAST_SYNTAX_HIGHLIGHTING:-$HOME/fast-syntax-highlighting}/fast-syntax-highlighting.plugin.zsh ]] &&
+	source ${NIX_FAST_SYNTAX_HIGHLIGHTING:-$HOME/fast-syntax-highlighting}/fast-syntax-highlighting.plugin.zsh
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+[[ -r ${NIX_PROJECT_FZF:-$HOME/scrips/project-fzf.sh} ]] &&
+	source ${NIX_PROJECT_FZF:-$HOME/scrips/project-fzf.sh}
+export MANPAGER='nvim +Man!'
+if [[ $OSTYPE == darwin* ]]; then
+	alias rebuild="sudo -H nix run nix-darwin#darwin-rebuild -- switch --flake ~/.config/nix-darwin"
+else
+	alias rebuild='sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
+fi
+alias nano="nvim"
+alias cp="cp -r"
+alias g="git"
+alias v="nvim"
+alias tree='eza --color always --icons --hyperlink --group-directories-first --tree'
+alias l='eza --color always --icons --hyperlink'
+alias l1='eza --color always --icons --hyperlink --group-directories-first --tree --level=1'
+alias l2='eza --color always --icons --hyperlink --group-directories-first --tree --level=2'
+alias l3='eza --color always --icons --hyperlink --group-directories-first --tree --level=3'
+alias ll='eza --color always --icons --hyperlink --group-directories-first --tree --level=1 --long --header --inode --links'
+alias la='eza --color always --icons --hyperlink --group-directories-first --tree --level=1 --long --header --inode --links --all'
+alias brew-updrade="brew upgrade; brew cleanup"
+alias javaInstalled='ls ~/.sdkman/candidates/java | grep -v "^current$"'
+if [[ $OSTYPE == darwin* ]]; then
+	export PATH="/opt/homebrew/opt/tcl-tk/bin:$PATH"
+	export LDFLAGS="-L/opt/homebrew/opt/tcl-tk/lib"
+	export CPPFLAGS="-I/opt/homebrew/opt/tcl-tk/include"
+	export PKG_CONFIG_PATH="/opt/homebrew/opt/tcl-tk/lib/pkgconfig"
+	export PATH="/opt/homebrew/opt/util-linux/bin:$PATH"
+	export PATH="/opt/homebrew/opt/util-linux/sbin:$PATH"
+fi
+export FUNCNEST=100
+extract() {
+	for archive in "$@"; do
+		if [ -f "$archive" ]; then
+			case $archive in
+			*.tar.gz) tar xvzf "$archive" ;;
+			*.tar.bz2) tar xvjf "$archive" ;;
+			*.bz2) bunzip2 "$archive" ;;
+			*.tar.xz) tar xf "$archive" ;; 
+			*.rar) rar x "$archive" ;;
+			*.gz) gunzip "$archive" ;;
+			*.tar) tar xvf "$archive" ;;
+			*.tbz2) tar xvjf "$archive" ;;
+			*.tgz) tar xvzf "$archive" ;;
+			*.zip) unzip "$archive" ;;
+			*.Z) uncompress "$archive" ;;
+			*.7z) 7z x "$archive" ;;
+			*) echo "don't know how to extract '$archive'..." ;;
+			esac
+		else
+			echo "'$archive' is not a valid file!"
+		fi
+	done
+}
+
+# Created by `pipx` on 2025-09-05 16:22:07
+export PATH="$PATH:$HOME/.local/bin"
+alias cs="cd $HOME/Documents/school"
+
+export PATH="$HOME/.jenv/bin:$PATH"
+command -v jenv &>/dev/null && eval "$(jenv init -)"
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+export PATH="$HOME/bin:$PATH"
+export PATH="$PATH:$HOME/.dotnet/tools"
+
+# sqlcmd workaround for azure-sql-edge self-signed cert (negative serial)
+export GODEBUG=x509negativeserial=1
+
+export PATH="$PATH:/opt/mssql-tools18/bin"
+
+alias live-server="npx live-server"

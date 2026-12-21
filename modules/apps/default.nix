@@ -1,7 +1,7 @@
 { ... }:
 {
   imports = [
-    ./neovim
+    ./editors
     ./webBrowsers
   ];
 }

@@ -1,7 +1,11 @@
 # Shared by NixOS and nix-darwin.
 { pkgs, ... }:
 {
-  imports = [ ../apps ];
+  imports = [
+    ../apps
+    ../shell
+    ../dev
+  ];
 
   nixpkgs.config.allowUnfree = true;
 

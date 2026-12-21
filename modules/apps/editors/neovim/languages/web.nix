@@ -7,7 +7,7 @@
   ...
 }:
 let
-  cfg = config.myConfig.apps.neovim.languages.web;
+  cfg = config.myConfig.apps.editors.neovim.languages.web;
   # blink.cmp source: complete CSS classes/ids from the project's HTML files.
   htmlClassSource = ''
     --- blink.cmp source: complete CSS selectors from the project's HTML files.
@@ -129,10 +129,10 @@ let
   '';
 in
 {
-  options.myConfig.apps.neovim.languages.web.enable =
+  options.myConfig.apps.editors.neovim.languages.web.enable =
     lib.mkEnableOption "Web (HTML/CSS/TS) support in Neovim";
 
-  config = lib.mkIf (config.myConfig.apps.neovim.enable && cfg.enable) {
+  config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim = {
       languages = {
         html = {
