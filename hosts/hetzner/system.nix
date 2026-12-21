@@ -29,6 +29,10 @@ in
   users.users.root.openssh.authorizedKeys.keys = [ sshKey ];
   security.sudo.wheelNeedsPassword = false;
 
+  # Lets wheel users receive unsigned store paths, so nixos-rebuild --target-host
+  # works as eclipxia and not only as root.
+  nix.settings.trusted-users = [ "@wheel" ];
+
   services.openssh = {
     enable = true;
     settings = {
