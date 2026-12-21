@@ -5,6 +5,8 @@
 {
   imports = [
     ./core.nix
+    ./behavior.nix
+    ./new-file.nix
     ./languages
   ];
 

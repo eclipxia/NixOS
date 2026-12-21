@@ -10,15 +10,6 @@ let
   cfg = config.myConfig.apps.neovim;
   inherit (lib.generators) mkLuaInline;
 
-  # Local runtime dir: custom Lua modules (sql_*, java_*, cs_new, ...),
-  # after/syntax/sql.vim. Put on the runtimepath as a plugin.
-  localConfig = pkgs.vimUtils.buildVimPlugin {
-    pname = "local-config";
-    version = "0";
-    src = ./runtime;
-    doCheck = false;
-  };
-
   inherit (config.myConfig.apps.neovim) languages;
   fromInput =
     pname: src:
@@ -460,24 +451,39 @@ in
         ];
 
       extraPlugins = {
-        local-config.package = localConfig;
-        neogen = {
-          package = pkgs.vimPlugins.neogen;
-          setup = ''require("neogen_setup").setup()'';
-        };
-        tiny-inline-diagnostic = {
-          package = pkgs.vimPlugins.tiny-inline-diagnostic-nvim;
-          setup = ''require("extras").diagnostics()'';
-        };
+        # BufWritePre realign lives in `autocmds` above.
         table-nvim = {
           package = fromInput "table-nvim" inputs.plugin-table-nvim;
-          setup = ''require("extras").table_nvim()'';
+          setup = "require('table-nvim').setup({})";
         };
         kitehost.package = fromInput "kitehost-nvim" inputs.plugin-kitehost;
         mdkite = {
           package = fromInput "mdkite-nvim" inputs.plugin-mdkite;
           after = [ "kitehost" ];
-          setup = ''require("extras").mdkite()'';
+          setup = ''
+            require("mdkite").setup(${
+              lib.generators.toLua { } {
+                instance_mode = "takeover"; # "takeover" or "multi"
+                port = 0; # 0 = auto (8421 for takeover, OS-assigned for multi)
+                open_browser = true;
+                content_name = "content.md";
+                index_name = "index.html";
+                workspace_dir = null; # nil = auto
+                overwrite_index_on_start = true;
+                auto_refresh = true;
+                auto_refresh_events = [
+                  "InsertLeave"
+                  "TextChanged"
+                  "TextChangedI"
+                  "BufWritePost"
+                ];
+                debounce_ms = 300;
+                notify_on_refresh = false;
+                mermaid_renderer = "js"; # "js" (mermaid.js) or "rust" (mmdr CLI)
+                scroll_sync = true; # browser follows cursor position
+              }
+            })
+          '';
         };
         blink-cmp-latex.package = pkgs.vimPlugins.blink-cmp-latex;
       };
@@ -517,17 +523,8 @@ in
         };
       };
 
-      # What has no nvf option: custom behaviour kept as Lua (see runtime/lua).
-      luaConfigRC.local-config = inputs.nvf.lib.nvim.dag.entryAfter [ "theme" ] ''
+      luaConfigRC.homebrew-path = inputs.nvf.lib.nvim.dag.entryAfter [ "theme" ] ''
         vim.env.PATH = vim.env.PATH .. ":/opt/homebrew/bin"
-        require("local_config").setup()
-        -- custom conform formatters (sql_*, organize_java_imports)
-        vim.schedule(function()
-          local conform = require("conform")
-          for name, def in pairs(require("formatters")) do
-            conform.formatters[name] = def
-          end
-        end)
       '';
     };
   };
