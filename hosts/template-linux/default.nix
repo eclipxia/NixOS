@@ -7,6 +7,7 @@
     ./system.nix
     ./kernel.nix
     ./graphics.nix
+    ./gaming.nix
     ./desktop.nix
     ./apps.nix
     ./security.nix

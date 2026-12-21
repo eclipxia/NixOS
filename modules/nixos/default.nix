@@ -4,6 +4,7 @@
   imports = [
     ../desktops
     ../graphics
+    ../gaming
     ../security
     ../kernel
   ];

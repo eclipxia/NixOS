@@ -13,7 +13,6 @@
       mode = "complain"; # learn first, then "enforce"
     };
 
-
     logs = {
       enable = false;
       audit.enable = false;
