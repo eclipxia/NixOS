@@ -8,8 +8,25 @@
 
     displayManager = "greetd"; # greetd | sddm | none (start from a TTY)
 
-    audio.lowLatency = false;
-    bluetooth.enable = false;
+    fonts.enable = true; # Noto, emoji, JetBrains Mono Nerd Font
+    # extraPackages = with pkgs; [ wl-clipboard grim slurp ]; # replaces the default desktop utilities
+    # portals.extraPortals = [ ]; # more xdg-desktop-portal backends
+
+    audio = {
+      # enable = true; # PipeWire; defaults to on when any window manager is enabled
+      lowLatency = false;
+      jack.enable = false; # pw-jack wrapper for pro-audio tools
+      support32Bit = true; # Steam, Wine
+      controlPanel = true; # pavucontrol
+    };
+
+    bluetooth = {
+      enable = false;
+      powerOnBoot = true;
+      gui = true; # Blueman manager and tray applet
+      experimental = false; # battery level for some devices
+    };
+
     bar = {
       waybar.enable = false; # Wayland window managers
       polybar.enable = false; # i3
@@ -17,17 +34,48 @@
     };
     printers = {
       enable = false;
-      scanning.enable = false;
+      # drivers = with pkgs; [ gutenprint cups-filters hplip ]; # replaces the defaults
+      discovery = true; # Avahi/mDNS, opens UDP 5353
+      gui = true; # system-config-printer
+      scanning = {
+        enable = false;
+        # backends = with pkgs; [ hplipWithPlugin ];
+      };
     };
 
     filemanagers = {
       default = null; # "thunar" | "nautilus" | "dolphin" | "pcmanfm" | "yazi"
       terminal = null; # e.g. "kitty", used by "Open terminal here"
-      thunar.enable = false;
-      nautilus.enable = false;
-      dolphin.enable = false;
+      showHidden = false; # nautilus, pcmanfm, yazi
+      thumbnails = true; # video, PDF, office files
+      archives = true; # 7z, unrar, zip tools
+      filesystems = true; # NTFS, exFAT, FAT tools
+
+      thunar = {
+        enable = false;
+        # plugins = with pkgs; [ thunar-archive-plugin thunar-volman thunar-media-tags-plugin ];
+        # archiveManager = pkgs.file-roller;
+        # customActions = [ { name = "Edit"; description = "Open in nvim"; command = "nvim %f"; } ];
+      };
+      nautilus = {
+        enable = false;
+        view = "list-view"; # icon-view | list-view
+        sortDirectoriesFirst = true;
+        # archiveManager = pkgs.file-roller;
+      };
+      dolphin = {
+        enable = false;
+        openWithMenu = true; # pulls in plasma-workspace (large)
+      };
       pcmanfm.enable = false;
-      yazi.enable = false;
+      yazi = {
+        enable = false;
+        sortBy = "natural"; # natural | alphabetical | mtime | size | extension
+        previewTools = true; # ffmpeg, 7z, jq, poppler, fd, ripgrep, ...
+        # settings = { }; # extra yazi.toml
+        # keymap = { }; # keymap.toml
+        # theme = { }; # theme.toml
+      };
     };
   };
 }
