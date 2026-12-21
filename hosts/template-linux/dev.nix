@@ -11,6 +11,7 @@
       sdks = [ ]; # any of "8.0" "9.0" "10.0"
       runtimes = [ ]; # extra runtimes without an SDK
       aspnetcore = [ ];
+      telemetryOptOut = true; # DOTNET_CLI_TELEMETRY_OPTOUT
     };
   };
 }
