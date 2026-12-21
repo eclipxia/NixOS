@@ -4,7 +4,7 @@ let
 
   # Switch to a real domain once DNS points at the server: set this to
   # "git.example.com" and Caddy fetches a certificate on its own.
-  domain = null;
+  domain = "git.eclipxia.dev";
 
   host = if domain == null then ip else domain;
   scheme = if domain == null then "http" else "https";
