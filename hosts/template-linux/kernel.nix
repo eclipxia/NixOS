@@ -1,4 +1,4 @@
-# Which kernel to boot (see modules/nixos/kernel/variants/ for every choice).
+# Which kernel to boot (see modules/kernel/variants/ for every choice).
 {
   myConfig.kernel = {
     variant = "default"; # default | lts | latest | zen | xanmod | xanmod-latest | testing | pinned | custom

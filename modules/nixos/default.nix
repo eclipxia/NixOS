@@ -4,8 +4,8 @@
   imports = [
     ../desktops
     ../graphics
-    ./security
-    ./kernel
+    ../security
+    ../kernel
   ];
 
   users.users.${username} = {

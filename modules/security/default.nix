@@ -3,7 +3,6 @@
 {
   imports = [
     ./firewall
-    ./antivirus
     ./apparmor
     ./logs
     ./networkMonitoring

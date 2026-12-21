@@ -24,7 +24,7 @@ switched off, so it evaluates as-is and stays correct as the modules change.
 | `graphics.nix` | amd / intel / nvidia drivers |
 | `desktop.nix` | window managers, audio, bluetooth, bar, printing, file managers |
 | `apps.nix` | Neovim (per language), browsers |
-| `security.nix` | firewall, AppArmor, antivirus, logs, network monitoring |
+| `security.nix` | firewall, AppArmor, logs, network monitoring |
 
 5. `git add hosts/<name>` (flakes ignore untracked files), then
    `nixos-rebuild build --flake .#<name>` and, when happy,

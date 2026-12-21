@@ -13,10 +13,6 @@
       mode = "complain"; # learn first, then "enforce"
     };
 
-    antivirus = {
-      enable = false;
-      scan.enable = false;
-    };
 
     logs = {
       enable = false;
