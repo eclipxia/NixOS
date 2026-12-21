@@ -2,6 +2,7 @@
 { ... }:
 {
   imports = [
+    ./common
     ./wayland/hyprland
     ./wayland/niri
     ./wayland/sway
