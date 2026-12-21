@@ -22,6 +22,7 @@ switched off, so it evaluates as-is and stays correct as the modules change.
 | `system.nix` | boot loader, time zone, `stateVersion` |
 | `kernel.nix` | kernel choice, parameters, sysctl, firmware |
 | `graphics.nix` | amd / intel / nvidia drivers |
+| `gaming.nix` | Steam, Proton, gamemode, gamescope, launchers, controllers, Sunshine |
 | `desktop.nix` | window managers, audio, bluetooth, bar, printing, file managers |
 | `apps.nix` | Neovim (per language), browsers |
 | `security.nix` | firewall, AppArmor, logs, network monitoring |
