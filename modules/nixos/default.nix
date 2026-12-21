@@ -5,6 +5,7 @@
     ../desktops
     ../graphics
     ./security
+    ./kernel
   ];
 
   users.users.${username} = {
