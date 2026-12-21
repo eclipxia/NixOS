@@ -1,0 +1,85 @@
+{
+  description = "Personal NixOS + nix-darwin configuration";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    nvf = {
+      url = "github:NotAShelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Plugins that nixpkgs does not package; pinned in flake.lock.
+    plugin-html-css = {
+      url = "github:Jezda1337/nvim-html-css";
+      flake = false;
+    };
+    plugin-mdkite = {
+      url = "github:selimacerbas/mdkite.nvim";
+      flake = false;
+    };
+    plugin-kitehost = {
+      url = "github:selimacerbas/kitehost.nvim";
+      flake = false;
+    };
+    plugin-sqlserver = {
+      url = "github:NicholasMata/sqlserver.nvim";
+      flake = false;
+    };
+    plugin-table-nvim = {
+      url = "github:SCJangra/table-nvim";
+      flake = false;
+    };
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    inputs@{ nixpkgs, ... }:
+    let
+      mkHost = import ./lib/mkHost.nix { inherit inputs; };
+
+      # Systems the dev shell / formatter are provided for.
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
+      forEachSystem = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+    in
+    {
+      # sudo nixos-rebuild switch --flake .#nixos-desktop
+      nixosConfigurations = {
+        nixos-desktop = mkHost {
+          hostname = "nixos-desktop";
+          system = "x86_64-linux";
+          username = "eclipxia";
+        };
+      };
+
+      # darwin-rebuild switch --flake .#macbook
+      darwinConfigurations = {
+        macbook = mkHost {
+          hostname = "macbook";
+          system = "aarch64-darwin"; # use "x86_64-darwin" for an Intel Mac
+          username = "eclipxia";
+        };
+      };
+
+      formatter = forEachSystem (pkgs: pkgs.nixfmt-tree);
+
+      devShells = forEachSystem (pkgs: {
+        default = pkgs.mkShell {
+          packages = with pkgs; [
+            git
+            nil
+            nixfmt
+            statix
+            deadnix
+          ];
+        };
+      });
+    };
+}
