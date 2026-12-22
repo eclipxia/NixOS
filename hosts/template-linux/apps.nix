@@ -44,6 +44,15 @@
       };
     };
 
+    llm = {
+      claude-code.enable = false;
+      claude-desktop.enable = false; # x86_64 Linux only
+      codex.enable = false;
+      chatgpt.enable = false; # desktop app with Codex
+      opencode.enable = false;
+      opencode-desktop.enable = false;
+    };
+
     # photoshopLayout = false; keeps stock GIMP.
     gimp.enable = false;
 
