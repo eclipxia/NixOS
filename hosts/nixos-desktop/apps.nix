@@ -1,77 +1,83 @@
-# Applications for the desktop: the repo's modules first, then what has none.
+# Applications: the repo's modules first, then what has none.
 { pkgs, ... }:
 {
-  myConfig = {
-    apps = {
-      editors = {
-        neovim = {
-          enable = true;
-          languages = {
-            nix.enable = true;
-            web.enable = true;
-            csharp.enable = true;
-            java.enable = true;
-            sql.enable = true;
-            python.enable = true;
-            c.enable = true;
-            rust.enable = true;
-            tex.enable = true;
-          };
-        };
-        jetbrains.intellij.enable = true;
-      };
-
-      webBrowsers = {
-        firefox.enable = true;
-        brave.enable = true;
-        chromium.enable = true;
-      };
-
-      llm = {
-        claude-code.enable = true;
-        codex.enable = true;
-        opencode.enable = true;
-      };
-
-      office = {
-        onlyoffice.enable = true;
-        obsidian.enable = true;
-        microsoftFonts.enable = true;
-      };
-
-      gimp.enable = true;
-
-      obs = {
+  myConfig.apps = {
+    editors = {
+      neovim = {
         enable = true;
-        virtualCamera = true;
-        plugins.obs-pipewire-audio-capture.enable = true;
+        languages = {
+          nix.enable = true;
+          web.enable = true;
+          csharp.enable = true;
+          java.enable = true;
+          sql.enable = true;
+          # sql.dialect = "tsql"; # tsql | postgres | mysql | sqlite | ansi
+          python.enable = true;
+          c.enable = true;
+          rust.enable = true;
+          tex.enable = true;
+        };
+      };
+
+      vscode = {
+        enable = false;
+        # flavor = "vscodium"; # vscode | vscodium
+        # extensions = with pkgs.vscode-extensions; [ ];
+      };
+
+      # Each IDE also takes plugins = [ <archive derivations> ];
+      jetbrains = {
+        # Rider and CLion are marked insecure in nixpkgs right now (CVEs);
+        # enabling them needs permitInsecure = true.
+        permitInsecure = false;
+        intellij.enable = true; # Java, Kotlin
+        rider.enable = false; # C# / .NET
+        pycharm.enable = false;
+        webstorm.enable = false;
+        clion.enable = false;
+        rustrover.enable = false;
+        goland.enable = false;
+        phpstorm.enable = false;
+        rubymine.enable = false;
+        datagrip.enable = false;
+        dataspell.enable = false;
+        aqua.enable = false;
+        mps.enable = false;
       };
     };
 
-    dev = {
-      java = {
-        versions = [
-          "17"
-          "21"
-          "25"
-        ];
-        gradle.enable = true;
-      };
-      csharp.sdks = [
-        "8.0"
-        "10.0"
-      ];
+    llm = {
+      claude-code.enable = true;
+      claude-desktop.enable = false; # x86_64 Linux only
+      codex.enable = true;
+      chatgpt.enable = false; # desktop app with Codex
+      opencode.enable = true;
+      opencode-desktop.enable = false;
     };
 
-    social = {
-      telegram.enable = true;
-      vesktop.enable = true;
+    office = {
+      libreoffice.enable = false;
+      onlyoffice.enable = true;
+      obsidian.enable = true;
+      thunderbird.enable = false;
+      okular.enable = false;
+      xournalpp.enable = false;
+      microsoftFonts.enable = true;
     };
 
-    gaming = {
-      steam.enable = true;
-      gamemode.enable = true;
-      launchers.prismlauncher.enable = true;
+    # photoshopLayout = false; keeps stock GIMP.
+    gimp.enable = true;
+
+    obs = {
+      enable = true; # NixOS only
+      virtualCamera = true;
+      plugins.obs-pipewire-audio-capture.enable = true; # list in modules/apps/obs
+    };
+
+    webBrowsers = {
+      firefox.enable = true;
+      brave.enable = true;
+      chromium.enable = true;
     };
   };
 

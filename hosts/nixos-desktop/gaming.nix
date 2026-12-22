@@ -1,0 +1,39 @@
+# Steam, Proton and the usual gaming extras. Needs a GPU driver from graphics.nix.
+{
+  myConfig.gaming = {
+    steam = {
+      enable = true;
+      protonGE.enable = true; # extra Proton build, often fixes games stock Proton can't
+      protontricks.enable = false;
+      remotePlay.enable = false; # LAN only, via myConfig.security.firewall
+      dedicatedServer.enable = false;
+      localTransfers.enable = false;
+      gamescopeSession.enable = false;
+    };
+    gamemode.enable = true;
+    gamescope.enable = false;
+    mangohud.enable = false;
+    goverlay.enable = false;
+    protonup.enable = false;
+    launchers = {
+      lutris.enable = false;
+      heroic.enable = false;
+      bottles.enable = false;
+      prismlauncher = {
+        enable = true;
+        # dataDir = "~/Games/minecraft"; # where instances and world saves live
+      };
+    };
+    controllers = {
+      udevRules.enable = false;
+      xboxWireless.enable = false;
+      xboxBluetooth.enable = false;
+    };
+    streaming.sunshine.enable = false;
+    tweaks = {
+      maxMapCount = false;
+      graphics32 = false;
+    };
+    # lanSources = [ "192.168.1.0/24" ]; # who may reach Remote Play / Sunshine
+  };
+}
