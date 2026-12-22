@@ -1,4 +1,8 @@
 {
+  # Show a * for each character typed at the sudo password prompt. (The greetd
+  # login screen already does, see modules/desktops/common/login.nix.)
+  security.sudo.extraConfig = "Defaults pwfeedback";
+
   myConfig.security = {
     firewall = {
       enable = true;
