@@ -7,6 +7,18 @@
     # configurationLimit = 10; # generations kept in the menu
     timeout = 5;
     osProber = false; # grub only: list Windows and other systems
+    memtest = false;
+    systemdBoot = {
+      consoleMode = "keep"; # "max" for the highest resolution
+      editor = true; # false stops kernel parameters being edited at boot
+    };
+    grub = {
+      # theme = "${pkgs.sleek-grub-theme}"; # needs { pkgs, ... }: at the top
+      # background = ./boot.png;
+      resolution = "auto";
+      rememberLast = false;
+      extraEntries = "";
+    };
   };
 
   # modules/nixos sets UTC; override per machine.
