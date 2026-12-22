@@ -4,7 +4,7 @@
     hyprland.enable = false;
     niri.enable = true; # ships wayland/niri/config.kdl
     # niri.configFile = null; # niri's built-in default instead
-    niri.wallpaper = ~/Pictures/image.png; # or "/home/me/Pictures/x.png", null = none
+    niri.wallpaper = "/home/eclipxia/Pictures/image.png"; # or "/home/me/Pictures/x.png", null = none
     sway.enable = false;
     i3.enable = false;
 
@@ -19,6 +19,7 @@
       # theme = "Bibata-Modern-Classic";
       size = 24;
     };
+    theme.monochrome.enable = true; # black and white dark GTK + Qt
     # extraPackages = with pkgs; [ wl-clipboard grim slurp ]; # replaces the default desktop utilities
     # portals.extraPortals = [ ]; # more xdg-desktop-portal backends
 

@@ -8,6 +8,7 @@
     ./fonts.nix
     ./cursor.nix
     ./qt.nix
+    ./theme.nix
     ./session.nix
   ];
 }
