@@ -2,6 +2,7 @@
 { username, pkgs, ... }:
 {
   imports = [
+    ../boot
     ../desktops
     ../graphics
     ../gaming

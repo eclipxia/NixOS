@@ -1,10 +1,13 @@
 # Boot loader, locale, user groups and the state version.
 { lib, username, ... }:
 {
-  # UEFI + systemd-boot. For BIOS/GRUB:
-  #   boot.loader.grub = { enable = true; device = "/dev/sda"; };
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  myConfig.boot = {
+    loader = "systemd-boot"; # systemd-boot | grub | limine
+    # biosDevice = "/dev/sda"; # legacy BIOS machines (grub or limine)
+    # configurationLimit = 10; # generations kept in the menu
+    timeout = 5;
+    osProber = false; # grub only: list Windows and other systems
+  };
 
   # modules/nixos sets defaults for both.
   time.timeZone = lib.mkForce "America/Toronto";
