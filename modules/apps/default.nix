@@ -4,6 +4,7 @@
     ./editors
     ./gimp
     ./llm
+    ./office
     ./webBrowsers
   ];
 }

@@ -33,6 +33,12 @@
         opencode.enable = true;
       };
 
+      office = {
+        onlyoffice.enable = true;
+        obsidian.enable = true;
+        microsoftFonts.enable = true;
+      };
+
       gimp.enable = true;
 
       obs = {
@@ -71,8 +77,6 @@
 
   environment.systemPackages = with pkgs; [
     # desktop
-    obsidian
-    onlyoffice-desktopeditors
     mpv
     vlc
     qbittorrent

@@ -53,6 +53,16 @@
       opencode-desktop.enable = false;
     };
 
+    office = {
+      libreoffice.enable = false;
+      onlyoffice.enable = false;
+      obsidian.enable = false;
+      thunderbird.enable = false;
+      okular.enable = false;
+      xournalpp.enable = false;
+      microsoftFonts.enable = false;
+    };
+
     # photoshopLayout = false; keeps stock GIMP.
     gimp.enable = false;
 
