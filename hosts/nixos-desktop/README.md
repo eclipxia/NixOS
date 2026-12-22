@@ -22,7 +22,7 @@ In the installer, connect to the internet (`nmtui` for Wi-Fi), then:
 
 ```sh
 sudo -i
-nix-shell -p git
+nix-shell -p git vim
 git clone https://github.com/eclipxia/NixOS /tmp/NixOS
 cd /tmp/NixOS
 
@@ -34,7 +34,7 @@ nix --extra-experimental-features "nix-command flakes" \
 # --no-filesystems: disko.nix and drives.nix already declare them
 nixos-generate-config --no-filesystems --show-hardware-config \
   > hosts/nixos-desktop/hardware-configuration.nix
-nano hosts/nixos-desktop/graphics.nix    # NVIDIA RTX 4060: set nvidia.enable = true
+vim hosts/nixos-desktop/graphics.nix     # NVIDIA RTX 4060: set nvidia.enable = true
 
 nixos-install --flake .#nixos-desktop    # asks for a root password at the end
 mkdir -p /mnt/home/eclipxia/git
