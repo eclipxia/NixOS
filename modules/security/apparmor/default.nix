@@ -34,7 +34,9 @@ let
     pkgs.writeText "apparmor-${name}" ''
       include <tunables/global>
 
-      profile ${name} ${app.binary} {
+      profile ${name} ${app.binary} ${
+        lib.optionalString (app.flags != [ ]) "flags=(${lib.concatStringsSep "," app.flags}) "
+      }{
         include <abstractions/base>
 
         ${app.binary} mr,
@@ -135,6 +137,12 @@ in
               default = [ ];
               example = [ "net_bind_service" ];
               description = "Linux capabilities it may use.";
+            };
+            flags = mkOption {
+              type = types.listOf types.str;
+              default = [ ];
+              example = [ "attach_disconnected" ];
+              description = "Profile flags.";
             };
             network = mkOption {
               type = types.bool;
