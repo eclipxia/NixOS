@@ -11,6 +11,14 @@
     displayManager = "greetd"; # greetd | sddm | none (start from a TTY)
 
     fonts.enable = true; # Noto, emoji, JetBrains Mono Nerd Font
+    # fonts.families.firaCode.enable = true; # more in common/fonts.nix
+    # fonts.defaults.monospace = "FiraCode Nerd Font";
+    cursor = {
+      enable = true;
+      # package = pkgs.bibata-cursors; # needs { pkgs, ... }: at the top of this file
+      # theme = "Bibata-Modern-Classic";
+      size = 24;
+    };
     # extraPackages = with pkgs; [ wl-clipboard grim slurp ]; # replaces the default desktop utilities
     # portals.extraPortals = [ ]; # more xdg-desktop-portal backends
 

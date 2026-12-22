@@ -38,15 +38,6 @@ output "HDMI-A-3" {
     position x=0 y=0
 }
 
-cursor {
-    xcursor-theme "macOS"
-    xcursor-size 24
-
-    // uncomment after updated to >= v0.1.10
-    // hide-when-typing
-    // hide-when-inactive-ms 1000
-}
-
 layout {
     gaps 20
     center-focused-column "on-overflow"

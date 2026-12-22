@@ -11,12 +11,22 @@ let
   cfg = config.myConfig.desktops.niri;
   shipped = cfg.configFile == ./config.kdl;
 
-  # niri has no wallpaper setting, so the config gets a line that starts swaybg.
-  # "${...}" copies a Nix path to the store and leaves a string as it is.
-  configWithWallpaper = pkgs.writeText "niri-config.kdl" ''
-    ${builtins.readFile cfg.configFile}
+  inherit (config.myConfig.desktops) cursor;
+
+  # Settings that come from options are appended to the config file.
+  # niri has no wallpaper setting, so a line starts swaybg. "${...}" copies a
+  # Nix path to the store and leaves a string as it is.
+  wallpaperLines = lib.optionalString (cfg.wallpaper != null) ''
     spawn-at-startup "swaybg" "-i" ${builtins.toJSON "${cfg.wallpaper}"} "-m" "fill"
   '';
+  # Only for the shipped config: another one may have its own cursor section.
+  cursorLines = lib.optionalString (shipped && cursor.enable) ''
+    cursor {
+        xcursor-theme ${builtins.toJSON cursor.theme}
+        xcursor-size ${toString cursor.size}
+    }
+  '';
+  extraLines = wallpaperLines + cursorLines;
 in
 {
   options.myConfig.desktops.niri = {
@@ -62,7 +72,10 @@ in
 
       (lib.mkIf (cfg.configFile != null) {
         environment.etc."niri/config.kdl".source =
-          if cfg.wallpaper == null then cfg.configFile else configWithWallpaper;
+          if extraLines == "" then
+            cfg.configFile
+          else
+            pkgs.writeText "niri-config.kdl" (builtins.readFile cfg.configFile + "\n" + extraLines);
       })
 
       (lib.mkIf (cfg.wallpaper != null) {
@@ -83,7 +96,6 @@ in
           brightnessctl
           networkmanagerapplet
           qt6Packages.qt6ct
-          apple-cursor # the "macOS" cursor theme
         ];
         security.pam.services.swaylock = { };
       })
