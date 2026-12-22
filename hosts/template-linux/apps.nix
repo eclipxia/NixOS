@@ -47,6 +47,12 @@
     # photoshopLayout = false; keeps stock GIMP.
     gimp.enable = false;
 
+    obs = {
+      enable = false; # NixOS only
+      virtualCamera = false;
+      # plugins.obs-backgroundremoval.enable = true; # list in modules/apps/obs
+    };
+
     webBrowsers = {
       firefox.enable = false;
       brave.enable = false;

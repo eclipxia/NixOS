@@ -8,6 +8,7 @@
     ../social
     ../security
     ../kernel
+    ../apps/obs
   ];
 
   users.users.${username} = {
