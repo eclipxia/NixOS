@@ -1,10 +1,92 @@
-{ config, lib, ... }:
+# niri, shipping the config kept next to this file as /etc/niri/config.kdl.
+# niri reads it when the user has no ~/.config/niri/config.kdl.
 {
-  options.myConfig.desktops.niri.enable = lib.mkEnableOption "niri (Wayland)";
+  config,
+  lib,
+  pkgs,
+  username,
+  ...
+}:
+let
+  cfg = config.myConfig.desktops.niri;
+  shipped = cfg.configFile == ./config.kdl;
 
-  config = lib.mkIf config.myConfig.desktops.niri.enable {
-    # The niri module already wires xdg-desktop-portal-gnome (screencast via
-    # PipeWire) and the GTK portal, plus xwayland-satellite.
-    programs.niri.enable = true;
+  # niri has no wallpaper setting, so the config gets a line that starts swaybg.
+  # "${...}" copies a Nix path to the store and leaves a string as it is.
+  configWithWallpaper = pkgs.writeText "niri-config.kdl" ''
+    ${builtins.readFile cfg.configFile}
+    spawn-at-startup "swaybg" "-i" ${builtins.toJSON "${cfg.wallpaper}"} "-m" "fill"
+  '';
+in
+{
+  options.myConfig.desktops.niri = {
+    enable = lib.mkEnableOption "niri (Wayland)";
+
+    configFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = ./config.kdl;
+      description = ''
+        System-wide niri config. The default is modules/desktops/wayland/niri/config.kdl,
+        which also installs the tools it calls and turns on the Quickshell bar;
+        null leaves niri on its built-in default.
+      '';
+    };
+
+    wallpaper = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = if shipped then "/home/${username}/Pictures/image.png" else null;
+      defaultText = lib.literalMD "`~/Pictures/image.png` with the shipped config, otherwise null";
+      example = lib.literalExpression "./wallpaper.png";
+      description = ''
+        Image swaybg shows, scaled to fill every screen. A Nix path (./wallpaper.png)
+        is copied into the store; an absolute path in quotes is read from disk
+        at login. null sets no wallpaper. Needs configFile.
+      '';
+    };
   };
+
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
+      {
+        # The niri module already wires xdg-desktop-portal-gnome (screencast via
+        # PipeWire) and the GTK portal, plus xwayland-satellite.
+        programs.niri.enable = true;
+
+        assertions = [
+          {
+            assertion = cfg.wallpaper == null || cfg.configFile != null;
+            message = "myConfig.desktops.niri.wallpaper needs niri.configFile (it is started from that config).";
+          }
+        ];
+      }
+
+      (lib.mkIf (cfg.configFile != null) {
+        environment.etc."niri/config.kdl".source =
+          if cfg.wallpaper == null then cfg.configFile else configWithWallpaper;
+      })
+
+      (lib.mkIf (cfg.wallpaper != null) {
+        environment.systemPackages = [ pkgs.swaybg ];
+      })
+
+      # What config.kdl spawns. Browsers, the file manager and the password
+      # manager are left to their own options.
+      (lib.mkIf shipped {
+        myConfig.desktops.bar.quickshell.enable = lib.mkDefault true;
+
+        environment.systemPackages = with pkgs; [
+          kitty
+          rofi
+          swaylock
+          cliphist
+          wl-clipboard
+          brightnessctl
+          networkmanagerapplet
+          qt6Packages.qt6ct
+          apple-cursor # the "macOS" cursor theme
+        ];
+        security.pam.services.swaylock = { };
+      })
+    ]
+  );
 }

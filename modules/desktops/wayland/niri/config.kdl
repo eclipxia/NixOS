@@ -1,0 +1,398 @@
+input {
+    keyboard {
+        repeat-rate 50
+        repeat-delay 300
+
+        xkb {
+            // variant "qwerty"
+            options "altwin:swap_lalt_lwin,ctrl:nocaps,compose:ralt"
+        }
+    }
+
+    touchpad {
+        click-method "clickfinger"
+        natural-scroll
+        scroll-method "two-finger"
+    }
+
+    mouse {
+        accel-profile "flat"
+    }
+
+    warp-mouse-to-focus
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+output "HDMI-A-2" {
+    mode "2560x1440@143.991"
+    scale 1
+    transform "normal"
+    position x=1920 y=0
+    focus-at-startup
+}
+
+output "HDMI-A-3" {
+    mode "1920x1080@143.80"
+    scale 1
+    transform "normal"
+    position x=0 y=0
+}
+
+cursor {
+    xcursor-theme "macOS"
+    xcursor-size 24
+
+    // uncomment after updated to >= v0.1.10
+    // hide-when-typing
+    // hide-when-inactive-ms 1000
+}
+
+layout {
+    gaps 20
+    center-focused-column "on-overflow"
+
+    preset-column-widths {
+        proportion 0.25
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 0.75
+    }
+
+    preset-window-heights {
+        proportion 0.25
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 0.75
+    }
+
+    default-column-width { proportion 0.66667; }
+    // If you leave the brackets empty, the windows themselves will decide their initial width.
+
+    // You can change how the focus ring looks.
+    focus-ring {
+        width 4
+
+        active-gradient from="#000000" to="#ffffff" angle=135
+        inactive-gradient from="#505050" to="#000000" angle=135 relative-to="workspace-view"
+    }
+
+    // You can also add a border. It's similar to the focus ring, but always visible.
+    border {
+        off
+
+        width 4
+
+        active-gradient from="#80c8ff" to="#000000" angle=135 relative-to="workspace-view"
+        inactive-gradient from="#505050" to="#808080" angle=135 relative-to="workspace-view"
+    }
+}
+
+// Add lines like this to spawn processes at startup.
+// Note that running niri as a session supports xdg-desktop-autostart,
+// which may be more convenient to use.
+// See the binds section below for more spawn examples.
+environment {
+    QT_QPA_PLATFORMTHEME "qt6ct"
+}
+
+spawn-at-startup "nm-applet" "--indicator"
+spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
+
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/Screenshot_from_%Y-%m-%d_%H-%M-%S.png"
+
+animations { }
+
+// Window rules let you adjust behavior for individual windows.
+// Find more information on the wiki:
+// https://github.com/YaLTeR/niri/wiki/Configuration:-Window-Rules
+
+// Work around WezTerm's initial configure bug
+// by setting an empty default-column-width.
+window-rule {
+    match app-id=r#"^org\.wezfurlong\.wezterm$"#
+    default-column-width {}
+}
+
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id=r#"Bitwarden"#
+    match app-id=r#"^proton-pass$"#
+    match app-id=r#"^me\.proton\.Pass$"#
+    match app-id=r#"^proton-mail$"#
+    match app-id=r#"^me\.proton\.Mail$"#
+    match app-id=r#"^chrome-hpfldicfbfomlpcikngkocigghgafkph-Default$"#
+    match app-id=r#"^chrome-jnpecgipniidlgicjocehkhajgdnjekh-Default$"#
+    match app-id=r#"^chrome-hkhckfoofhljcngmlnlojcbplgkcpcab-Default$"#
+    match app-id=r#"^io\.ente\.auth$"#
+
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^org\.gnome\.World\.Secrets$"#
+    match app-id=r#"Bitwarden"#
+    match app-id=r#"^proton-pass$"#
+    match app-id=r#"^me\.proton\.Pass$"#
+    match app-id=r#"^proton-mail$"#
+    match app-id=r#"^me\.proton\.Mail$"#
+    match app-id=r#"^chrome-hpfldicfbfomlpcikngkocigghgafkph-Default$"#
+    match app-id=r#"^chrome-jnpecgipniidlgicjocehkhajgdnjekh-Default$"#
+    match app-id=r#"^chrome-hkhckfoofhljcngmlnlojcbplgkcpcab-Default$"#
+    match app-id=r#"^io\.ente\.auth$"#
+
+    block-out-from "screencast"
+}
+
+// rofi is a layer-shell surface, not a window, so it needs a layer-rule.
+// Hides the clipboard history picker (and the drun launcher) from screen capture.
+layer-rule {
+    match namespace=r#"^rofi$"#
+
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match app-id=r#"neovide"#
+
+    opacity 0.9
+}
+
+binds {
+    //// MOUSE ////
+    // We recommend binding `Mod` to a mouse button for convenience.
+
+    // `Mod+M1` will move the window (with visual hints to where)
+    // `Mod+M2` will resize the window by the nearest edge
+    // `Mod+M3` will scroll to change focus or workspace
+
+    Mod+WheelScrollDown cooldown-ms=150 { focus-window-or-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-window-or-workspace-up; }
+
+    Mod+Shift+WheelScrollDown cooldown-ms=150 { move-window-down-or-to-workspace-down; }
+    Mod+Shift+WheelScrollUp   cooldown-ms=150 { move-window-up-or-to-workspace-up; }
+
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollLeft  { focus-column-left; }
+    Mod+Ctrl+WheelScrollDown { focus-column-right; }
+    Mod+Ctrl+WheelScrollUp   { focus-column-left; }
+
+    Mod+Shift+WheelScrollRight { move-column-right; }
+    Mod+Shift+WheelScrollLeft  { move-column-left; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
+
+    
+    //// TOP LEVEL LAYER ////
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    Mod+TouchpadScrollDown allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    Mod+TouchpadScrollUp   allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+
+    Shift+XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SOURCE@" "5%+"; }
+    Shift+XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SOURCE@" "5%-"; }
+    Shift+XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86AudioMicMute           allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    Mod+TouchpadScrollLeft  allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+    Mod+TouchpadScrollRight allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+
+    Mod+O { spawn "env" "QT_QPA_PLATFORMTHEME=kde" "dolphin"; }
+
+    Print       { screenshot; }
+    Shift+Print { screenshot-screen; }
+    Ctrl+Print  { screenshot-window; }
+
+
+    //// SUPER LAYER ////
+    /// Super Apps ///
+    Mod+Slash       { show-hotkey-overlay; }
+    Mod+Return { spawn "kitty"; }
+    Mod+space { spawn "rofi" "-show" "drun"; }
+    Mod+B { spawn "chromium-browser"; }
+    //Mod+Q { spawn POWERMENU; }
+    //Mod+Semicolon { spawn midos-system-preferences; }
+
+    /// Super Functions ///
+    Mod+R       { maximize-column; } // reset-window-width
+    //Mod+Z { PREV-WINDOW; }
+    Mod+W { close-window; }
+    Mod+V       { spawn "bash" "-c" "cliphist list | rofi -dmenu -p \"\" | cliphist decode | wl-copy"; }
+    Super+Alt+F { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+    Mod+F { fullscreen-window; }
+    //Mod+C { FOCUS-CHILD; }
+    //Mod+P { FOCUS-PARENT; }
+
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+
+    // Actions to switch layouts.
+    // Note: if you uncomment these, make sure you do NOT have
+    // a matching layout switch hotkey configured in xkb options above.
+    // Having both at once on the same hotkey will break the switching,
+    // since it will switch twice upon pressing the hotkey (once by xkb, once by niri).
+    Mod+BracketLeft { switch-layout "prev"; }
+    Mod+BracketRight { switch-layout "next"; }
+    // Toggle between my layout and French (Canada)
+    F1 { switch-layout "next"; }
+    
+    /// Super Focus ///
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-or-workspace-down; }
+    Mod+Up    { focus-window-or-workspace-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H { focus-column-left; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+L { focus-column-right; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+    Mod+I { focus-column-first; }
+    Mod+A { focus-column-last; }
+
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up   { focus-workspace-up; }
+    Mod+D         { focus-workspace-down; }
+    Mod+U         { focus-workspace-up; }
+
+
+    //// SUPER SHIFT LAYER ////
+    /// Super Shift Apps ///
+    // floating:
+    //Mod+Shift+Return { spawn "/run/current-system/sw/bin/neovide"; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    /// Super Shift Functions ///
+    Mod+Shift+R { reset-window-height; }
+    Mod+Shift+Z { focus-workspace-previous; }
+    //Mod+Shift+W { spawn "pkill" "<app-id>"; }
+    //Mod+Shift+F { TOGGLE-FLOATING; }
+
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    /// Super Shift Move ///
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Down  { move-window-down-or-to-workspace-down; }
+    Mod+Shift+Up    { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Shift+L { move-column-right; }
+
+    Mod+Shift+1 { move-window-to-workspace 1; }
+    Mod+Shift+2 { move-window-to-workspace 2; }
+    Mod+Shift+3 { move-window-to-workspace 3; }
+    Mod+Shift+4 { move-window-to-workspace 4; }
+    Mod+Shift+5 { move-window-to-workspace 5; }
+    Mod+Shift+6 { move-window-to-workspace 6; }
+    Mod+Shift+7 { move-window-to-workspace 7; }
+    Mod+Shift+8 { move-window-to-workspace 8; }
+    Mod+Shift+9 { move-window-to-workspace 9; }
+
+    Mod+Shift+Home { move-column-to-first; }
+    Mod+Shift+End  { move-column-to-last; }
+    Mod+Shift+I { move-column-to-first; }
+    Mod+Shift+A { move-column-to-last; }
+
+    Mod+Shift+Page_Down { move-workspace-down; }
+    Mod+Shift+Page_Up   { move-workspace-up; }
+    Mod+Shift+D { move-workspace-down; }
+    Mod+Shift+U { move-workspace-up; }
+
+    Mod+Shift+BracketRight { consume-or-expel-window-left; }
+    Mod+Shift+BracketLeft  { consume-or-expel-window-right; }
+
+    Mod+Shift+Comma  { consume-window-into-column; } // push
+    Mod+Shift+Period { expel-window-from-column; }   // pop
+
+    Mod+Shift+C { center-column; }
+
+
+    //// SUPER CTRL LAYER ////
+    /// Super Ctrl Functions ///
+    Mod+Ctrl+R       { switch-preset-column-width; }
+
+    /// Super Ctrl Focus ///
+    Mod+Ctrl+Left  { focus-monitor-left; }
+    Mod+Ctrl+Down  { focus-monitor-down; }
+    Mod+Ctrl+Up    { focus-monitor-up; }
+    Mod+Ctrl+Right { focus-monitor-right; }
+    Mod+Ctrl+H { focus-monitor-left; }
+    Mod+Ctrl+J { focus-monitor-down; }
+    Mod+Ctrl+K { focus-monitor-up; }
+    Mod+Ctrl+L { focus-monitor-right; }
+
+
+    //// SUPER CTRL SHIFT LAYER ////
+    /// Super Ctrl Shift Functions ///
+    Mod+Ctrl+Shift+R { switch-preset-window-height; }
+
+    /// Super Ctrl Shift Move ///
+    Mod+Ctrl+Shift+Left  { move-window-to-monitor-left; }
+    Mod+Ctrl+Shift+Down  { move-window-to-monitor-down; }
+    Mod+Ctrl+Shift+Up    { move-window-to-monitor-up; }
+    Mod+Ctrl+Shift+Right { move-window-to-monitor-right; }
+    Mod+Ctrl+Shift+H { move-window-to-monitor-left; }
+    Mod+Ctrl+Shift+J { move-window-to-monitor-down; }
+    Mod+Ctrl+Shift+K { move-window-to-monitor-up; }
+    Mod+Ctrl+Shift+L { move-window-to-monitor-right; }
+
+
+    //// SUPER ALT LAYER ////
+    /// Super Alt Apps ///
+    Super+Alt+L { spawn "swaylock"; }
+    Super+Alt+B { spawn "qutebrowser"; }
+    Super+Alt+P { spawn "bitwarden"; }
+    Super+Alt+S { screenshot-screen; }
+
+    // You can also use a shell. Do this if you need pipes, multiple commands, etc.
+    // Note: the entire command goes as a single argument in the end.
+
+
+    //// SUPER ALT SHIFT LAYER ////
+    /// Super Alt Shift Apps ///
+    Super+Alt+Shift+S { screenshot; } // screenshot selection
+    Super+Alt+Shift+V { spawn "bash" "-c" "cliphist list | rofi -dmenu -p \"\" | cliphist delete"; }
+
+
+    //// SUPER CTRL ALT LAYER ////
+    /// Super Ctrl Alt Apps ///
+    Super+Alt+Ctrl+S { screenshot-window; }
+    Super+Alt+Ctrl+V { spawn "cliphist" "wipe"; }
+
+    /// Super Ctrl Alt Functions ///
+    Super+Alt+Ctrl+Q { quit; }
+    Super+Alt+Ctrl+P { power-off-monitors; }
+}
+
+// hide the xwaylandvideobridge helper window
+window-rule {
+    match app-id="xwaylandvideobridge"
+    open-floating true
+    open-focused false
+    opacity 0.0
+    default-floating-position x=0 y=0 relative-to="bottom-right"
+    default-column-width { fixed 1; }
+}
