@@ -260,6 +260,10 @@ in
     })
 
     (lib.mkIf (cfg.zsh.enable && cfg.zsh.tools.enable) {
+      # NixOS's own /etc/zshrc runs `prompt suse` after the zshrc above, which
+      # replaces the prompt starship just set up. Starship owns the prompt.
+      programs.zsh.promptInit = lib.mkDefault "";
+
       environment.systemPackages = with pkgs; [
         fzf
         starship

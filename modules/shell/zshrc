@@ -53,8 +53,10 @@ fi
 export MANPAGER='nvim +Man!'
 if [[ $OSTYPE == darwin* ]]; then
 	alias rebuild="sudo -H nix run nix-darwin#darwin-rebuild -- switch --flake ~/.config/nix-darwin"
+	alias update="nix flake update --flake ~/.config/nix-darwin && sudo -H nix run nix-darwin#darwin-rebuild -- switch --flake ~/.config/nix-darwin"
 else
 	alias rebuild='sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
+	alias update='nix flake update --flake ~/git/NixOS && sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
 fi
 alias nano="nvim"
 alias cp="cp -r"
