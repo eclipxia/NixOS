@@ -27,6 +27,16 @@ let
     }
   '';
   extraLines = wallpaperLines + cursorLines;
+
+  # rofi only reads config.rasi from ~/.config/rofi, never /etc/xdg, so the
+  # shipped theme is passed with -config. Flags given on the command line
+  # come later and win.
+  rofiThemed = pkgs.symlinkJoin {
+    name = "rofi-themed";
+    paths = [ pkgs.rofi ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = "wrapProgram $out/bin/rofi --add-flags '-config ${./rofi.rasi}'";
+  };
 in
 {
   options.myConfig.desktops.niri = {
@@ -91,7 +101,7 @@ in
 
         environment.systemPackages = with pkgs; [
           kitty
-          rofi
+          rofiThemed
           swaylock
           cliphist
           wl-clipboard

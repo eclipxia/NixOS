@@ -1,0 +1,97 @@
+/* Black and white rofi, square corners. Passed to rofi with -config (see niri/default.nix);
+   run rofi with its own -config to override. */
+
+configuration {
+    font: "JetBrainsMono Nerd Font 12";
+    display-drun: "";
+    display-run: "";
+    display-window: "";
+    show-icons: false;
+}
+
+* {
+    bg:      #000000;
+    fg:      #ffffff;
+    dim:     #8a8a8a;
+    sel:     #b3b3b3;
+    border-radius: 0px;
+
+    background-color: transparent;
+    text-color:       @fg;
+    margin:  0;
+    padding: 0;
+    spacing: 0;
+}
+
+window {
+    location: center;
+    width: 600px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @fg;
+    border-radius: 0px;
+}
+
+mainbox {
+    padding: 12px;
+    children: [ inputbar, listview ];
+    spacing: 8px;
+}
+
+inputbar {
+    padding: 8px 10px;
+    spacing: 8px;
+    border: 1px solid;
+    border-color: @fg;
+    border-radius: 0px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @fg;
+}
+
+entry {
+    placeholder: "search";
+    placeholder-color: @dim;
+    text-color: @fg;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    scrollbar: false;
+    fixed-height: true;
+    spacing: 2px;
+}
+
+element {
+    padding: 6px 10px;
+    border-radius: 0px;
+    background-color: @bg;
+    text-color: @fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @sel;
+    text-color: @bg;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+}
+
+element-icon {
+    size: 1em;
+    background-color: transparent;
+}
+
+message, textbox {
+    background-color: @bg;
+    text-color: @fg;
+    border-radius: 0px;
+}
