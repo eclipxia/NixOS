@@ -23,23 +23,10 @@
         root = {
           size = "100%";
           content = {
-            type = "btrfs";
-            extraArgs = [ "-f" ];
-            subvolumes =
-              let
-                at = mountpoint: {
-                  inherit mountpoint;
-                  mountOptions = [
-                    "compress=zstd"
-                    "noatime"
-                  ];
-                };
-              in
-              {
-                "/root" = at "/";
-                "/home" = at "/home";
-                "/nix" = at "/nix";
-              };
+            type = "filesystem";
+            format = "ext4";
+            mountpoint = "/";
+            mountOptions = [ "noatime" ];
           };
         };
       };
