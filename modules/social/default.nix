@@ -28,6 +28,7 @@ let
     // lib.optionalAttrs (vcfg.quickCss != null) { useQuickCss = true; }
   ) vcfg.settings;
   managedJson = pkgs.writeText "vesktop-managed.json" (builtins.toJSON managedSettings);
+  managedAppJson = pkgs.writeText "vesktop-app-managed.json" (builtins.toJSON vcfg.appSettings);
 
   # Runs before every launch, so the settings are in place before Vesktop
   # reads them (Vesktop rewrites the file when it exits).
@@ -39,6 +40,14 @@ let
     tmp=$(${pkgs.coreutils}/bin/mktemp)
     if ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$file" ${managedJson} > "$tmp"; then
       ${pkgs.coreutils}/bin/cat "$tmp" > "$file"
+    fi
+    ${pkgs.coreutils}/bin/rm -f "$tmp"
+    # Vesktop's own settings ($dir/settings.json), e.g. arRPC.
+    appFile="$dir/settings.json"
+    [ -s "$appFile" ] || echo '{}' > "$appFile"
+    tmp=$(${pkgs.coreutils}/bin/mktemp)
+    if ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$appFile" ${managedAppJson} > "$tmp"; then
+      ${pkgs.coreutils}/bin/cat "$tmp" > "$appFile"
     fi
     ${pkgs.coreutils}/bin/rm -f "$tmp"
     ${lib.concatStrings (
@@ -56,7 +65,8 @@ let
     || vcfg.themes != { }
     || vcfg.themeLinks != null
     || vcfg.quickCss != null
-    || vcfg.settings != { };
+    || vcfg.settings != { }
+    || vcfg.appSettings != { };
 
   vesktop =
     if managed then
@@ -136,6 +146,17 @@ in
           Anything else for settings.json, merged over the existing file
           (objects merge, lists and values are replaced). Use it for a
           plugin's own settings; `plugins.<name>.enable` covers on and off.
+        '';
+      };
+
+      appSettings = lib.mkOption {
+        type = lib.types.attrs;
+        default = { };
+        example = lib.literalExpression "{ arRPC = true; minimizeToTray = false; }";
+        description = ''
+          Vesktop's own settings (~/.config/vesktop/settings.json, not Vencord's),
+          merged over the existing file on each launch. `arRPC = true` is what
+          lets programs and games report Rich Presence through Vesktop.
         '';
       };
     };

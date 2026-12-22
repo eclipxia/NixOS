@@ -32,6 +32,7 @@
       };
       # plugins.Experiments.enable = false;
       plugins."WebRichPresence (arRPC)".enable = true; # names with spaces need quotes
+      appSettings.arRPC = true; # Rich Presence from programs and games (needs WebRichPresence above)
       # themes.midnight.source = ./midnight.theme.css; # linked into ~/.config/vesktop/themes
       themeLinks = [
         # Server list across the top instead of the left
