@@ -9,7 +9,7 @@ in
   config = lib.mkIf (config.myConfig.apps.editors.neovim.enable && cfg.enable) {
     programs.nvf.settings.vim.languages.nix = {
       enable = true;
-      lsp.servers = [ "nil" ];
+      lsp.servers = [ "nixd" ];
       format.type = [ "nixfmt" ];
       extraDiagnostics = {
         enable = true;
