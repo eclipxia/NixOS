@@ -241,7 +241,28 @@
         "plugin-mdkite": "plugin-mdkite",
         "plugin-sqlserver": "plugin-sqlserver",
         "plugin-table-nvim": "plugin-table-nvim",
-        "quickshell-config": "quickshell-config"
+        "quickshell-config": "quickshell-config",
+        "workmux": "workmux"
+      }
+    },
+    "workmux": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797890340,
+        "narHash": "sha256-E3BjQ9MSd8AYyuHo/BnNxFvAqRwURxGiysYN/SBxHfg=",
+        "owner": "raine",
+        "repo": "workmux",
+        "rev": "ed6f3ac961a3ffb132f547fbc3e72603a8322250",
+        "type": "github"
+      },
+      "original": {
+        "owner": "raine",
+        "repo": "workmux",
+        "type": "github"
       }
     }
   },

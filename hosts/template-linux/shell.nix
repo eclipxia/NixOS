@@ -9,6 +9,10 @@
     init = [
       # "export EDITOR=nvim" # shell code for interactive bash and zsh
     ];
+    tmux = {
+      enable = false; # ships modules/shell/tmux.conf as /etc/tmux.conf (Ctrl-a prefix)
+      workmux.enable = false; # worktree windows + agent dashboard (flake input)
+    };
     zsh = {
       enable = false; # ships modules/shell/zshrc as /etc/zshrc
       # zshrc = ../../modules/shell/zshrc; # file installed as /etc/zshrc

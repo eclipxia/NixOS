@@ -2,6 +2,7 @@
 # enables it, e.g. myConfig.shell.zsh.enable = true;
 {
   config,
+  inputs,
   lib,
   pkgs,
   username,
@@ -83,6 +84,26 @@ in
         Shell code (exports, umask, functions, ...) run by every interactive
         bash and zsh, in list order and after the zshrc. It is written as is, so
         keep it valid in both shells.
+      '';
+    };
+
+    tmux = {
+      enable = lib.mkEnableOption "tmux, shipping the config kept in this repo as /etc/tmux.conf";
+
+      config = lib.mkOption {
+        type = lib.types.path;
+        default = ./tmux.conf;
+        description = ''
+          File installed as the system-wide tmux config (/etc/tmux.conf; a
+          ~/.tmux.conf is still read after it). The default is
+          modules/shell/tmux.conf: Ctrl-a prefix, vi keys, mouse, black/white/grey status bar.
+        '';
+      };
+
+      workmux.enable = lib.mkEnableOption ''
+        workmux (git worktrees as tmux windows, with an agent dashboard and
+        sidebar), built from the workmux flake input. The tmux config binds
+        prefix + D / t (dashboard) and S (sidebar) when it is installed
       '';
     };
 
@@ -202,6 +223,16 @@ in
         programs.zsh.interactiveShellInit = aliases;
       }
     ))
+
+    (lib.mkIf cfg.tmux.enable {
+      environment = {
+        systemPackages = [
+          pkgs.tmux
+        ]
+        ++ lib.optional cfg.tmux.workmux.enable inputs.workmux.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        etc."tmux.conf".source = cfg.tmux.config;
+      };
+    })
 
     (lib.mkIf cfg.bash.enable {
       programs.bash.completion.enable = true;
