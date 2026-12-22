@@ -25,10 +25,15 @@
   time.timeZone = lib.mkForce "America/Toronto";
   i18n.defaultLocale = lib.mkForce "en_CA.UTF-8";
 
-  users.users.${username}.extraGroups = [
-    "docker" # root-equivalent
-    "libvirtd"
-  ];
+  users.users.${username} = {
+    # Temporary, for the first login only: change it with `passwd`, then delete
+    # this line. It applies when the user is created, never over a later password.
+    initialPassword = "Password1";
+    extraGroups = [
+      "docker" # root-equivalent
+      "libvirtd"
+    ];
+  };
 
   # Set once to the release you install, never bump it afterwards.
   system.stateVersion = "26.11";
