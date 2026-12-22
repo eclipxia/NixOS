@@ -157,6 +157,68 @@ let
     stylesheets=@Invalid()
   '';
 
+  # KDE apps (Dolphin) ignore the qt6ct palette: KStyleManager/KColorScheme take
+  # colors from kdeglobals, and the active scheme name from [UiSettings].
+  rgb =
+    hex:
+    let
+      h = lib.removePrefix "#" hex;
+      part = i: toString (lib.fromHexString (builtins.substring i 2 h));
+    in
+    "${part 0},${part 2},${part 4}";
+  kdeSet =
+    {
+      bg,
+      alt,
+      fg,
+      inactive ? c.accent,
+      disabled ? c.dim,
+      deco ? c.accent,
+    }:
+    {
+      BackgroundNormal = rgb bg;
+      BackgroundAlternate = rgb alt;
+      ForegroundNormal = rgb fg;
+      ForegroundInactive = rgb inactive;
+      ForegroundDisabled = rgb disabled;
+      ForegroundActive = rgb c.fg;
+      ForegroundLink = rgb fg;
+      ForegroundVisited = rgb inactive;
+      ForegroundNegative = rgb fg;
+      ForegroundNeutral = rgb fg;
+      ForegroundPositive = rgb fg;
+      DecorationHover = rgb deco;
+      DecorationFocus = rgb deco;
+    };
+  plain = kdeSet {
+    bg = c.bg;
+    alt = c.raised;
+    fg = c.fg;
+  };
+  kdeColors = {
+    "Colors:View" = plain;
+    "Colors:Window" = plain;
+    "Colors:Complementary" = plain;
+    "Colors:Header" = plain;
+    "Colors:Tooltip" = plain;
+    "Colors:Button" = kdeSet {
+      bg = c.button;
+      alt = c.button;
+      fg = c.fg;
+    };
+    "Colors:Selection" = kdeSet {
+      bg = c.accent;
+      alt = c.accent;
+      fg = c.onAccent;
+      inactive = c.border;
+      disabled = c.border;
+      deco = c.fg;
+    };
+  };
+  kdeScheme = pkgs.writeTextDir "share/color-schemes/Monochrome.colors" (
+    lib.generators.toINI { } ({ General.Name = "Monochrome"; } // kdeColors)
+  );
+
   dir = path: "d ${home}/.config/${path} 0755 ${username} users -";
   link = path: source: "L+ ${home}/.config/${path} - - - - ${source}";
 in
@@ -187,7 +249,14 @@ in
     };
     environment.variables.QT_QPA_PLATFORMTHEME = lib.mkForce "qt6ct";
 
-    environment.systemPackages = [ pkgs.gnome-themes-extra ];
+    environment.systemPackages = [
+      pkgs.gnome-themes-extra
+      kdeScheme
+    ];
+
+    environment.etc."xdg/kdeglobals".text = lib.generators.toINI { } (
+      kdeColors // { UiSettings.ColorScheme = "Monochrome"; }
+    );
 
     systemd.tmpfiles.rules = [
       (dir "gtk-3.0")
