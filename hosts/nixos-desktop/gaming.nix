@@ -1,21 +1,21 @@
 # Steam, Proton and the usual gaming extras. Needs a GPU driver from graphics.nix.
 {
   myConfig.gaming = {
-    steam = {
-      enable = true;
-      protonGE.enable = true; # extra Proton build, often fixes games stock Proton can't
-      protontricks.enable = false;
-      remotePlay.enable = false; # LAN only, via myConfig.security.firewall
-      dedicatedServer.enable = false;
-      localTransfers.enable = false;
-      gamescopeSession.enable = false;
-    };
     gamemode.enable = true;
     gamescope.enable = false;
     mangohud.enable = false;
     goverlay.enable = false;
     protonup.enable = false;
     launchers = {
+      steam = {
+        enable = true;
+        protonGE.enable = true; # extra Proton build, often fixes games stock Proton can't
+        protontricks.enable = false;
+        remotePlay.enable = false; # LAN only, via myConfig.security.firewall
+        dedicatedServer.enable = false;
+        localTransfers.enable = false;
+        gamescopeSession.enable = false;
+      };
       lutris.enable = false;
       heroic.enable = false;
       bottles.enable = false;

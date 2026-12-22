@@ -7,12 +7,12 @@
   ...
 }:
 let
-  cfg = config.myConfig.gaming.steam;
+  cfg = config.myConfig.gaming.launchers.steam;
   inherit (config.myConfig.gaming) lanSources;
   mkRule = enable: rule: lib.mkIf enable rule;
 in
 {
-  options.myConfig.gaming.steam = {
+  options.myConfig.gaming.launchers.steam = {
     enable = lib.mkEnableOption "Steam (also turns on 32-bit graphics)";
     protonGE.enable = lib.mkEnableOption "Proton-GE as an extra compatibility tool" // {
       default = true;

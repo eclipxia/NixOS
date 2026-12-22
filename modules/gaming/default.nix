@@ -1,5 +1,5 @@
 # NixOS only. Imported from modules/nixos. Everything is off until a host
-# enables it, e.g. myConfig.gaming.steam.enable = true;
+# enables it, e.g. myConfig.gaming.launchers.steam.enable = true;
 { lib, ... }:
 {
   imports = [
