@@ -11,6 +11,10 @@ let
   cfg = config.myConfig.desktops.fonts;
 
   families = {
+    jetbrainsMono = {
+      description = "JetBrainsMono Nerd Font, the default monospace (on by default)";
+      package = pkgs.nerd-fonts.jetbrains-mono;
+    };
     firaCode = {
       description = "FiraCode Nerd Font";
       package = pkgs.nerd-fonts.fira-code;
@@ -55,7 +59,11 @@ let
 in
 {
   options.myConfig.desktops.fonts = {
-    families = lib.mapAttrs (_: font: { enable = lib.mkEnableOption font.description; }) families;
+    families = lib.mapAttrs (name: font: {
+      enable = lib.mkEnableOption font.description // {
+        default = name == "jetbrainsMono";
+      };
+    }) families;
 
     extraPackages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
@@ -75,16 +83,14 @@ in
   config = lib.mkIf (config.myConfig.desktops.anyEnabled && cfg.enable) {
     fonts = {
       enableDefaultPackages = true;
-      packages =
-        (with pkgs; [
-          noto-fonts
-          noto-fonts-color-emoji
-          nerd-fonts.jetbrains-mono
-        ])
-        ++ map (name: families.${name}.package) (
-          lib.filter (name: cfg.families.${name}.enable) (lib.attrNames families)
-        )
-        ++ cfg.extraPackages;
+      packages = [
+        pkgs.noto-fonts
+        pkgs.noto-fonts-color-emoji
+      ]
+      ++ map (name: families.${name}.package) (
+        lib.filter (name: cfg.families.${name}.enable) (lib.attrNames families)
+      )
+      ++ cfg.extraPackages;
       fontconfig.defaultFonts = lib.mapAttrs (_: family: [ family ]) cfg.defaults;
     };
   };
