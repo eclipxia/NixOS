@@ -4,6 +4,6 @@
   myConfig.graphics = {
     amd.enable = false;
     intel.enable = false;
-    nvidia.enable = false;
+    nvidia.enable = true;
   };
 }

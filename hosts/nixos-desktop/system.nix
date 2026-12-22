@@ -28,7 +28,6 @@
   users.users.${username} = {
     # Temporary, for the first login only: change it with `passwd`, then delete
     # this line. It applies when the user is created, never over a later password.
-    initialPassword = "Password1";
     extraGroups = [
       "docker" # root-equivalent
       "libvirtd"
