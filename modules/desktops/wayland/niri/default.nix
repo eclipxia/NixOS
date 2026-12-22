@@ -59,8 +59,10 @@ in
     lib.mkMerge [
       {
         # The niri module already wires xdg-desktop-portal-gnome (screencast via
-        # PipeWire) and the GTK portal, plus xwayland-satellite.
+        # PipeWire), the GTK portal and Nautilus for the gnome file chooser.
         programs.niri.enable = true;
+        # niri starts this from PATH for X11 apps (Steam); the module doesn't.
+        environment.systemPackages = [ pkgs.xwayland-satellite ];
 
         assertions = [
           {
