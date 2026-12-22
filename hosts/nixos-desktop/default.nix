@@ -2,6 +2,8 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
+    ./drives.nix
     ./system.nix
     ./kernel.nix
     ./graphics.nix

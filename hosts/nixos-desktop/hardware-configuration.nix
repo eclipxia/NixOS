@@ -1,13 +1,6 @@
-# PLACEHOLDER so the flake evaluates. On the real machine replace this with the
-# output of: nixos-generate-config --show-hardware-config
+# PLACEHOLDER. On the real machine replace this with the output of:
+#   nixos-generate-config --no-filesystems --show-hardware-config
+# --no-filesystems because disko.nix and drives.nix declare them.
 { ... }:
 {
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/nixos";
-    fsType = "ext4";
-  };
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-label/boot";
-    fsType = "vfat";
-  };
 }
