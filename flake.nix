@@ -48,7 +48,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Declarative disk layout, used by nixos-anywhere for the hetzner host.
+    # Declarative disk layout. Used by configs that take this flake as an input.
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -79,13 +79,6 @@
 
         nixos-desktop = mkHost {
           hostname = "nixos-desktop";
-          system = "x86_64-linux";
-          username = "eclipxia";
-        };
-
-        # Hetzner Cloud VPS: nix run github:nix-community/nixos-anywhere -- --flake .#hetzner root@<ip>
-        hetzner = mkHost {
-          hostname = "hetzner";
           system = "x86_64-linux";
           username = "eclipxia";
         };
