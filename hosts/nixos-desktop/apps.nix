@@ -74,10 +74,35 @@
       plugins.obs-pipewire-audio-capture.enable = true; # list in modules/apps/obs
     };
 
+    # Extensions install on the browser's next start. Firefox: slug = id from
+    # addons.mozilla.org; Chromium and Brave: Chrome Web Store ids.
     webBrowsers = {
-      firefox.enable = true;
-      brave.enable = true;
-      chromium.enable = true;
+      firefox = {
+        enable = true;
+        extensions = {
+          proton-pass = "78272b6fa58f4a1abaac99321d503a20@proton.me";
+          darkreader = "addon@darkreader.org";
+          proton-vpn-firefox-extension = "vpn@proton.ch";
+          ublock-origin = "uBlock0@raymondhill.net";
+        };
+      };
+      brave = {
+        enable = true;
+        extensions = [
+          "ghmbeldphafepmbegfdlkpapadhbakde" # Proton Pass
+          "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
+          "jplgfhpmjnbigmhklmmbgecoobifkmpa" # Proton VPN
+        ];
+      };
+      chromium = {
+        enable = true;
+        extensions = [
+          "ghmbeldphafepmbegfdlkpapadhbakde" # Proton Pass
+          "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
+          "jplgfhpmjnbigmhklmmbgecoobifkmpa" # Proton VPN
+          "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite (uBlock Origin is gone from the store)
+        ];
+      };
     };
   };
 
