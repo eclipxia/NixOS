@@ -2,7 +2,7 @@
 { lib, username, ... }:
 {
   myConfig.boot = {
-    loader = "systemd-boot"; # systemd-boot | grub | limine
+    loader = "grub"; # systemd-boot | grub | limine
     # biosDevice = "/dev/sda"; # legacy BIOS machines (grub or limine)
     # configurationLimit = 10; # generations kept in the menu
     timeout = 5;
