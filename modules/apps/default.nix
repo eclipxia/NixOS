@@ -2,6 +2,7 @@
 {
   imports = [
     ./editors
+    ./gimp
     ./webBrowsers
   ];
 }

@@ -44,6 +44,9 @@
       };
     };
 
+    # photoshopLayout = false; keeps stock GIMP.
+    gimp.enable = false;
+
     webBrowsers = {
       firefox.enable = false;
       brave.enable = false;
