@@ -3,6 +3,12 @@
   myConfig.shell = {
     defaultShell = "zsh"; # bash | zsh, null = platform default
     bash.enable = false;
+    aliases = [
+      # "gs=git status" # name=command, for bash and zsh
+    ];
+    init = [
+      # "export EDITOR=nvim" # shell code for interactive bash and zsh
+    ];
     zsh = {
       enable = false; # ships modules/shell/zshrc as /etc/zshrc
       # zshrc = ../../modules/shell/zshrc; # file installed as /etc/zshrc

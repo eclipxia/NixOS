@@ -11,6 +11,10 @@ let
   cfg = config.myConfig.shell;
   fzg = cfg.zsh.fzg;
 
+  # "name=command", split at the first "=".
+  parseAlias = builtins.match "([A-Za-z0-9_.:+-]+)=(.+)";
+  badAliases = lib.filter (entry: parseAlias entry == null) cfg.aliases;
+
   # "~/x" -> "$HOME/x"; the login environment expands $HOME when it is read.
   expandHome =
     path:
@@ -52,6 +56,34 @@ in
       );
       default = null;
       description = "Login shell of the main user. null leaves the platform default.";
+    };
+
+    aliases = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "g=git"
+        "ll=ls -l"
+      ];
+      description = ''
+        Aliases for bash and zsh, each written "name=command" with no quotes
+        around the command. They override an alias of the same name from the
+        zshrc; if a name is listed twice, the last one wins.
+      '';
+    };
+
+    init = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [
+        "export EDITOR=nvim"
+        ''export PATH="$HOME/go/bin:$PATH"''
+      ];
+      description = ''
+        Shell code (exports, umask, functions, ...) run by every interactive
+        bash and zsh, in list order and after the zshrc. It is written as is, so
+        keep it valid in both shells.
+      '';
     };
 
     bash.enable = lib.mkEnableOption "bash (with programmable completion)";
@@ -122,6 +154,55 @@ in
   };
 
   config = lib.mkMerge [
+    {
+      assertions = [
+        {
+          assertion = badAliases == [ ];
+          message = "myConfig.shell.aliases entries must look like \"name=command\", got: ${lib.concatStringsSep ", " badAliases}";
+        }
+      ];
+
+      # listToAttrs keeps the first of a repeated name, hence the reverse.
+      environment.shellAliases = lib.listToAttrs (
+        map (
+          entry:
+          let
+            parts = parseAlias entry;
+          in
+          lib.nameValuePair (lib.elemAt parts 0) (lib.elemAt parts 1)
+        ) (lib.reverseList (lib.subtractLists badAliases cfg.aliases))
+      );
+    }
+
+    (
+      let
+        # after the zshrc and the aliases below
+        init = lib.mkOrder 1600 (lib.concatLines cfg.init);
+      in
+      {
+        programs.bash.interactiveShellInit = init;
+        programs.zsh.interactiveShellInit = init;
+      }
+    )
+
+    # nix-darwin sets no aliases in bash, and zsh ones only in /etc/zprofile
+    # (login shells, before the zshrc), so set them here for both.
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+      let
+        aliases = lib.mkAfter (
+          lib.concatStrings (
+            lib.mapAttrsToList (
+              name: command: "alias -- ${name}=${lib.escapeShellArg command}\n"
+            ) config.environment.shellAliases
+          )
+        );
+      in
+      {
+        programs.bash.interactiveShellInit = aliases;
+        programs.zsh.interactiveShellInit = aliases;
+      }
+    ))
+
     (lib.mkIf cfg.bash.enable {
       programs.bash.completion.enable = true;
     })
