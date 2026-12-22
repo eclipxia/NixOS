@@ -1,29 +1,51 @@
-{ ... }:
+{ lib, username, ... }:
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ./apps.nix
+  ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # modules/nixos sets defaults for both.
+  time.timeZone = lib.mkForce "America/Toronto";
+  i18n.defaultLocale = lib.mkForce "en_CA.UTF-8";
+
   myConfig = {
-    apps.editors.neovim = {
-      enable = true;
-      languages = {
-        nix.enable = true;
-        web.enable = true;
-        csharp.enable = true;
-        java.enable = true;
-        sql.enable = true;
-        python.enable = true;
-        c.enable = true;
-        rust.enable = true;
-        tex.enable = true;
+    desktops = {
+      niri.enable = true; # ships the config, Quickshell bar and its tools
+      bluetooth.enable = true;
+      printers = {
+        enable = true;
+        scanning.enable = true;
+      };
+      filemanagers = {
+        default = "dolphin";
+        terminal = "kitty";
+        dolphin.enable = true;
       };
     };
-    apps.webBrowsers.firefox.enable = true;
-    # desktops.hyprland.enable = true;
-    # graphics.amd.enable = true;
+
+    shell = {
+      defaultShell = "zsh";
+      zsh = {
+        enable = true;
+        fzg.enable = true;
+        tools.enable = true;
+      };
+    };
+
+    security.firewall.enable = true;
+
+    # The GPU driver is hardware setup and still to be chosen, e.g.
+    # graphics.nvidia.enable = true;
   };
+
+  users.users.${username}.extraGroups = [
+    "docker" # root-equivalent
+    "libvirtd"
+  ];
 
   system.stateVersion = "26.11"; # set once at install, never bump
 }
