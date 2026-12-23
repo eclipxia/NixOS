@@ -92,6 +92,13 @@
 
       # darwin-rebuild switch --flake .#macbook
       darwinConfigurations = {
+        # Starting point for new Macs; see hosts/template-darwin/README.md.
+        template-darwin = mkHost {
+          hostname = "template-darwin";
+          system = "aarch64-darwin"; # use "x86_64-darwin" for an Intel Mac
+          username = "eclipxia";
+        };
+
         macbook = mkHost {
           hostname = "macbook";
           system = "aarch64-darwin"; # use "x86_64-darwin" for an Intel Mac

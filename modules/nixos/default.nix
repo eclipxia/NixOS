@@ -10,6 +10,7 @@
     ../security
     ../kernel
     ../apps/obs
+    ../apps/webBrowsers/firefox
   ];
 
   users.users.${username} = {

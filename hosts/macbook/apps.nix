@@ -1,0 +1,85 @@
+# Applications for the Mac. Same layout as hosts/nixos-desktop/apps.nix, minus
+# what has no macOS build or module (OBS module, GIMP, Firefox/Brave/Chromium
+# policies, ONLYOFFICE, Claude desktop, VLC, Linux desktop tools).
+{ pkgs, ... }:
+{
+  myConfig.apps = {
+    editors = {
+      neovim = {
+        enable = true;
+        languages = {
+          nix.enable = true;
+          web.enable = true;
+          csharp.enable = true;
+          java.enable = true;
+          sql.enable = true;
+          python.enable = true;
+          c.enable = true;
+          rust.enable = true;
+          tex.enable = true;
+        };
+      };
+
+      vscode.enable = false;
+
+      jetbrains = {
+        permitInsecure = false;
+        intellij.enable = true; # Java, Kotlin
+        rider.enable = false;
+        pycharm.enable = false;
+        webstorm.enable = false;
+        clion.enable = false;
+        rustrover.enable = false;
+        goland.enable = false;
+        phpstorm.enable = false;
+        rubymine.enable = false;
+        datagrip.enable = false;
+        dataspell.enable = false;
+        aqua.enable = false;
+        mps.enable = false;
+      };
+    };
+
+    llm = {
+      claude-code.enable = true;
+      codex.enable = true;
+      chatgpt.enable = false;
+      opencode.enable = true;
+      opencode-desktop.enable = false;
+    };
+
+    office = {
+      libreoffice.enable = false;
+      obsidian.enable = true;
+      thunderbird.enable = false;
+      xournalpp.enable = false;
+      microsoftFonts.enable = true;
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    mpv
+    qbittorrent
+    qutebrowser
+
+    proton-vpn
+
+    bruno
+    gh
+    lazygit
+    delta
+    nodejs_22
+    go
+    rustup
+    clang
+    python3
+    android-tools
+
+    btop
+    ripgrep
+    fd
+    rclone
+  ];
+
+  services.tailscale.enable = true;
+}

@@ -378,6 +378,14 @@ binds {
     Super+Alt+Ctrl+P { power-off-monitors; }
 }
 
+// Show Me The Key's keystroke window (not its settings window): floating, bottom
+// centre, for stream capture. Turn its "Clickable" switch off once placed.
+window-rule {
+    match app-id=r#"^one\.alynx\.showmethekey$"# title=r#"^Floating Window"#
+    open-floating true
+    default-floating-position x=0 y=40 relative-to="bottom"
+}
+
 // hide the xwaylandvideobridge helper window
 window-rule {
     match app-id="xwaylandvideobridge"

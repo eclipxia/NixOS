@@ -4,7 +4,18 @@
     defaultShell = "zsh"; # bash | zsh, null = platform default
     bash.enable = false;
     aliases = [
-      # "gs=git status" # name=command, for bash and zsh
+      # name=command, for bash and zsh
+      "nano=nvim"
+      "cp=cp -r"
+      "g=git"
+      "v=nvim"
+      "tree=eza --color always --icons --hyperlink --group-directories-first --tree"
+      "l=eza --color always --icons --hyperlink"
+      "l1=eza --color always --icons --hyperlink --group-directories-first --tree --level=1"
+      "l2=eza --color always --icons --hyperlink --group-directories-first --tree --level=2"
+      "l3=eza --color always --icons --hyperlink --group-directories-first --tree --level=3"
+      "ll=eza --color always --icons --hyperlink --group-directories-first --tree --level=1 --long --header --inode --links"
+      "la=eza --color always --icons --hyperlink --group-directories-first --tree --level=1 --long --header --inode --links --all"
     ];
     init = [
       # "export EDITOR=nvim" # shell code for interactive bash and zsh

@@ -142,6 +142,7 @@
     ripgrep
     fd
     rclone
+    showmethekey # keystrokes in a window for streams (Wayland); needs polkit to read the keyboard
   ];
 
   programs.kdeconnect.enable = true;

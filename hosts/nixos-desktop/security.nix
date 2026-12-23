@@ -1,7 +1,22 @@
+{ username, ... }:
 {
   # Show a * for each character typed at the sudo password prompt. (The greetd
   # login screen already does, see modules/desktops/common/login.nix.)
-  security.sudo.extraConfig = "Defaults pwfeedback";
+  security.sudo.extraConfig = ''
+    Defaults pwfeedback
+    # Ask once per shell session: the password is remembered for that terminal
+    # until its session ends (closing the tab or killing the shell), never
+    # shared with other terminals, and forgotten at reboot.
+    Defaults timestamp_type=tty
+    Defaults timestamp_timeout=-1
+  '';
+
+  # Lets this user run nix as itself (substituters, signed-store checks). It does
+  # not give root, so sudo still asks for the password.
+  nix.settings.trusted-users = [
+    "root"
+    username
+  ];
 
   myConfig.security = {
     firewall = {
