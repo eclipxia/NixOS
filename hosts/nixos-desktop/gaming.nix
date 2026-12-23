@@ -20,8 +20,8 @@
       heroic.enable = false;
       bottles.enable = false;
       prismlauncher = {
-        enable = false;
-        # dataDir = "~/Games/minecraft"; # where instances and world saves live
+        enable = true;
+        dataDir = "~/Games/minecraft"; # where instances and world saves live
       };
     };
     controllers = {
