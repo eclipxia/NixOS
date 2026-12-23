@@ -71,7 +71,10 @@
     obs = {
       enable = true; # NixOS only
       virtualCamera = true;
-      plugins.obs-pipewire-audio-capture.enable = true; # list in modules/apps/obs
+      plugins = {
+        obs-pipewire-audio-capture.enable = true; # per-app audio (list in modules/apps/obs)
+        obs-vkcapture.enable = true; # game capture; Steam launch option: obs-gamecapture %command%
+      };
     };
 
     # Extensions install on the browser's next start. Firefox: slug = id from
