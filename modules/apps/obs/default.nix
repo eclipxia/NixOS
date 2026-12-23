@@ -37,6 +37,12 @@ in
 
     virtualCamera = lib.mkEnableOption "the virtual camera (loads the v4l2loopback kernel module)";
 
+    browserDocks = lib.mkEnableOption ''
+      browser docks (Docks > Custom Browser Docks, e.g. Twitch chat). OBS hides
+      them when it runs natively on Wayland, so this starts OBS under XWayland
+      (needs xwayland-satellite, Xwayland or similar)
+    '';
+
     plugins = lib.mapAttrs (_: description: {
       enable = lib.mkEnableOption description;
     }) plugins;
@@ -52,6 +58,17 @@ in
   config = lib.mkIf cfg.enable {
     programs.obs-studio = {
       enable = true;
+      package =
+        if cfg.browserDocks then
+          pkgs.symlinkJoin {
+            name = "obs-studio-xcb-${pkgs.obs-studio.version}";
+            paths = [ pkgs.obs-studio ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = "wrapProgram $out/bin/obs --set QT_QPA_PLATFORM xcb";
+            inherit (pkgs.obs-studio) meta version;
+          }
+        else
+          pkgs.obs-studio;
       enableVirtualCamera = cfg.virtualCamera;
       plugins = map (name: pkgs.obs-studio-plugins.${name}) enabled ++ cfg.extraPlugins;
     };
