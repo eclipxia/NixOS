@@ -5,6 +5,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -20,6 +21,21 @@ let
   # Newest selected version unless one is chosen.
   newest = lib.last (lib.sort lib.versionOlder cfg.versions);
   default = if cfg.default != null then cfg.default else newest;
+
+  # Double-clicking a .jar runs it with the default JDK (Linux only: darwin
+  # has no xdg options). Console-only jars show no window; run those from a
+  # terminal.
+  jarLauncher = pkgs.makeDesktopItem {
+    name = "java-jar";
+    desktopName = "Java (run JAR)";
+    exec = "env _JAVA_AWT_WM_NONREPARENTING=1 ${jdks.${default}.home}/bin/java -jar %f";
+    mimeTypes = [
+      "application/x-java-archive"
+      "application/java-archive"
+    ];
+    noDisplay = true;
+    terminal = false;
+  };
 in
 {
   options.myConfig.dev.java = {
@@ -66,6 +82,19 @@ in
         );
       };
     })
+
+    (lib.mkIf (cfg.versions != [ ]) (
+      lib.optionalAttrs (options ? xdg) {
+        environment.systemPackages = [ jarLauncher ];
+        # Swing/AWT windows are blank under non-reparenting WMs (niri via
+        # xwayland-satellite) without this.
+        environment.sessionVariables._JAVA_AWT_WM_NONREPARENTING = "1";
+        xdg.mime.defaultApplications = {
+          "application/x-java-archive" = "java-jar.desktop";
+          "application/java-archive" = "java-jar.desktop";
+        };
+      }
+    ))
 
     {
       environment.systemPackages =
