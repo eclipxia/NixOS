@@ -71,6 +71,13 @@ in
         # The niri module already wires xdg-desktop-portal-gnome (screencast via
         # PipeWire), the GTK portal and Nautilus for the gnome file chooser.
         programs.niri.enable = true;
+        # If this portal starts before niri's D-Bus services are up, it logs
+        # "Non-compatible display server, exposing settings only" and drops
+        # ScreenCast, so Discord's screen share picker never works.
+        systemd.user.services.xdg-desktop-portal-gnome = {
+          after = [ "niri.service" ];
+          wants = [ "niri.service" ];
+        };
         # niri starts this from PATH for X11 apps (Steam); the module doesn't.
         environment.systemPackages = [ pkgs.xwayland-satellite ];
 
