@@ -31,13 +31,15 @@
         ShowHiddenThings.enable = true;
       };
       # plugins.Experiments.enable = false;
-      plugins."WebRichPresence (arRPC)".enable = true; # names with spaces need quotes
-      appSettings.arRPC = true; # Rich Presence from programs and games (needs WebRichPresence above)
+      # Off: that plugin is for Discord Web and dials a standalone arRPC on :1337 ("Failed to connect to arRPC").
+      plugins."WebRichPresence (arRPC)".enable = false; # names with spaces need quotes
+      appSettings.arRPC = true; # Vesktop's built-in arRPC: Rich Presence from programs and games
       # themes.midnight.source = ./midnight.theme.css; # linked into ~/.config/vesktop/themes
-      themeLinks = [
-        # Server list across the top instead of the left
-        "https://discordstyles.github.io/HorizontalServerList/HorizontalServerList.theme.css"
-      ];
+      # Server list across the top instead of the left; upstream HorizontalServerList CSS, inlined (class hashes checked against current Discord)
+      themes.horizontal-server-list.source = ./horizontal-server-list.theme.css;
+      themeLinks = [ ]; # clears the old remote link from settings.json
+      # BetterFolders' sidebar mode adds a grid column that breaks the horizontal server list
+      settings.plugins.BetterFolders.sidebar = false;
       # quickCss = "body { font-size: 15px; }";
       # settings.transparent = true; # anything else in settings.json
     };
