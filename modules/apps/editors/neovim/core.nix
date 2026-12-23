@@ -124,6 +124,11 @@ in
 
       autopairs.nvim-autopairs.enable = true;
 
+      # Without this no language installs its treesitter parser (only bash, c,
+      # lua, markdown, vim are bundled), so highlighting and rainbow-delimiters
+      # do nothing for nix, python, rust and the rest. sql turns it off itself.
+      languages.enableTreesitter = true;
+
       treesitter = {
         enable = true;
         context.enable = true;
