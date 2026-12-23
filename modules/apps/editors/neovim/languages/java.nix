@@ -623,10 +623,10 @@ let
       "${ext.vscode-java-debug}/share/vscode/extensions/vscjava.vscode-java-debug/server/com.microsoft.java.debug.plugin-*.jar"
       "${ext.vscode-java-test}/share/vscode/extensions/vscjava.vscode-java-test/server/*.jar"
     ];
-    jdks = lib.mapAttrs (_: toString) jdks;
+    jdks = lib.mapAttrs (_: p: toString p.home) jdks;
     runtimes = lib.mapAttrsToList (v: p: {
       name = "JavaSE-${v}";
-      path = toString p;
+      path = toString p.home;
       default = v == "21";
     }) jdks;
   };
