@@ -9,8 +9,17 @@
       profile = "desktop"; # desktop | server | strict
       backend = "nftables"; # nftables | iptables (rules/blockedAddresses/extraInputRules need nftables)
       rejectPackets = false; # reject instead of drop
-      allowedTCPPorts = [ ];
-      allowedUDPPorts = [ ];
+      allowedTCPPorts = [
+        22 # ssh
+        53 # dns
+        80 # http
+        443 # https
+        6881 # qBittorrent (match Options > Connection in the app)
+      ];
+      allowedUDPPorts = [
+        53 # dns
+        6881 # qBittorrent, DHT and uTP
+      ];
       allowedTCPPortRanges = [ ]; # [ { from = 8000; to = 8100; } ]
       allowedUDPPortRanges = [ ];
       # rules.ssh-lan = { tcp = [ 22 ]; from = [ "192.168.0.0/16" ]; interfaces = [ ]; };
@@ -25,14 +34,38 @@
     };
 
     apparmor = {
-      enable = false;
+      enable = true;
       mode = "complain"; # learn first, then "enforce" (module default is "enforce")
       killUnconfinedConfinables = false;
       enableCache = true;
       packages = [ ]; # packages shipping profiles in etc/apparmor.d
       includes = { }; # extra include files, keyed by path under /etc/apparmor.d
       readyMade = { }; # upstream profiles, e.g. { firefox = { }; curl.state = "complain"; }
-      apps = { }; # e.g. { myapp = { binary = "/usr/bin/myapp"; readPaths = [ ]; writePaths = [ ]; execPaths = [ ]; capabilities = [ ]; network = false; extraRules = [ ]; }; }
+      apps.qbittorrent = {
+        # Internet-facing and fed untrusted data, so worth confining. Complain
+        # mode only logs: check `journalctl -k | grep apparmor`, add what it
+        # needs, then set state = "enforce".
+        binary = "/nix/store/*-qbittorrent*/bin/qbittorrent*";
+        network = true;
+        readPaths = [
+          "/nix/store/**"
+          "/etc/**"
+          "/proc/**"
+          "/sys/**"
+          "/run/user/*/**"
+          "/tmp/**"
+        ];
+        writePaths = [
+          "@{HOME}/Downloads/**"
+          "@{HOME}/.config/qBittorrent/**"
+          "@{HOME}/.local/share/qBittorrent/**"
+          "@{HOME}/.cache/qBittorrent/**"
+          "/run/user/*/**"
+          "/tmp/**"
+        ];
+        state = "complain";
+      };
+      # other apps, e.g. { myapp = { binary = "/usr/bin/myapp"; readPaths = [ ]; writePaths = [ ]; execPaths = [ ]; capabilities = [ ]; network = false; extraRules = [ ]; }; }
       policies = { }; # hand-written profiles: { name = { path = ./profile; state = "enforce"; }; }
     };
 
