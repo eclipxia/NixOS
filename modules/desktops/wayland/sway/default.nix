@@ -16,6 +16,8 @@
     # wlroots portal for screencast/screenshot; the sway module itself sets
     # the GTK fallback for file pickers.
     xdg.portal.wlr.enable = true;
+    # Passwords for apps (gnome-keyring is on system-wide, see common/services.nix).
+    xdg.portal.config.sway."org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
     environment.systemPackages = [ pkgs.swaylock ];
   };
 }

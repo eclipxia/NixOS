@@ -14,10 +14,14 @@
       # The module adds xdg-desktop-portal-hyprland (screencast, screenshot).
     };
     # File picker etc. from GTK, the rest from Hyprland's backend.
-    xdg.portal.config.hyprland.default = [
-      "hyprland"
-      "gtk"
-    ];
+    xdg.portal.config.hyprland = {
+      default = [
+        "hyprland"
+        "gtk"
+      ];
+      # Passwords for apps (gnome-keyring is on system-wide, see common/services.nix).
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+    };
     environment.systemPackages = [ pkgs.hyprpicker ];
   };
 }

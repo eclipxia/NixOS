@@ -7,6 +7,10 @@
       enable = true;
       windowManager.i3.enable = true;
     };
-    xdg.portal.config.i3.default = [ "gtk" ];
+    xdg.portal.config.i3 = {
+      default = [ "gtk" ];
+      # Passwords for apps (gnome-keyring is on system-wide, see common/services.nix).
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+    };
   };
 }
