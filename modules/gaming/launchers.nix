@@ -15,6 +15,12 @@ let
     else
       prism.dataDir;
 
+  instancesPath =
+    if prism.instancesDir != null && lib.hasPrefix "~/" prism.instancesDir then
+      "$HOME/${lib.removePrefix "~/" prism.instancesDir}"
+    else
+      prism.instancesDir;
+
   # Prism's `--dir` moves everything it stores: instances (and so every
   # world under <instance>/minecraft/saves), accounts, mods and settings.
   prismPackage =
@@ -27,6 +33,16 @@ let
         postBuild = ''
           rm $out/bin/prismlauncher
           ln -s ${pkgs.writeShellScript "prismlauncher" ''
+            ${lib.optionalString (prism.instancesDir != null) ''
+              # Point <dataDir>/instances at the existing instances folder. An
+              # empty real folder (Prism makes one on first run) is replaced;
+              # a non-empty one is left alone.
+              if [ ! -L "${prismDir}/instances" ]; then
+                mkdir -p "${prismDir}"
+                rmdir "${prismDir}/instances" 2>/dev/null || true
+                [ -e "${prismDir}/instances" ] || ln -s "${instancesPath}" "${prismDir}/instances"
+              fi
+            ''}
             exec ${lib.getExe pkgs.prismlauncher} --dir "${prismDir}" "$@"
           ''} $out/bin/prismlauncher
         '';
@@ -51,8 +67,26 @@ in
           keeps Prism's default, ~/.local/share/PrismLauncher.
         '';
       };
+      instancesDir = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "~/data/minecraft";
+        description = ''
+          A folder of instances you already have (each with an instance.cfg).
+          `<dataDir>/instances` becomes a link to it, so Prism lists them and
+          keeps their worlds where they are. Needs dataDir. `~/` is expanded
+          at launch. null leaves `<dataDir>/instances` alone.
+        '';
+      };
     };
   };
+
+  config.assertions = [
+    {
+      assertion = prism.instancesDir == null || prism.dataDir != null;
+      message = "myConfig.gaming.launchers.prismlauncher.instancesDir needs dataDir.";
+    }
+  ];
 
   config.environment.systemPackages =
     lib.optional cfg.lutris.enable pkgs.lutris

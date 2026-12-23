@@ -21,7 +21,8 @@
       bottles.enable = false;
       prismlauncher = {
         enable = true;
-        dataDir = "~/Games/minecraft"; # where instances and world saves live
+        dataDir = "~/Games/minecraft"; # where accounts, settings and mods live
+        instancesDir = "~/data/minecraft"; # existing instances (26.2, Manetee), linked in as <dataDir>/instances
       };
     };
     controllers = {
