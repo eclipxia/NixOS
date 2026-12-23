@@ -84,6 +84,12 @@
       policies = { }; # hand-written profiles: { name = { path = ./profile; state = "enforce"; }; }
     };
 
+    secrets = {
+      enable = true; # agenix; encrypted files in ./secrets, see secrets/secrets.nix
+      # identityPaths = [ "/home/eclipxia/.ssh/id_ed25519" ]; # keys that decrypt at boot
+      files = { }; # e.g. { wifi.file = ../../secrets/wifi.age; owner = "root"; mode = "0400"; }
+    };
+
     logs = {
       enable = false;
       maxUse = "1G"; # journald SystemMaxUse

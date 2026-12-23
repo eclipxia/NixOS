@@ -6,5 +6,6 @@
     ./apparmor
     ./logs
     ./networkMonitoring
+    ./secrets
   ];
 }

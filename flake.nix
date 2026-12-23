@@ -54,6 +54,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # age-encrypted secrets, decrypted at activation; see modules/security/secrets.
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Declarative disk layout. Used by configs that take this flake as an input.
     disko = {
       url = "github:nix-community/disko";
