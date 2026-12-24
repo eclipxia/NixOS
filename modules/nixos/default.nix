@@ -2,6 +2,7 @@
 { username, pkgs, ... }:
 {
   imports = [
+    ../cloud/linux.nix
     ../boot
     ../desktops
     ../graphics

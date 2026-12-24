@@ -1,6 +1,8 @@
 # nix-darwin-only settings shared by every Mac host.
 { username, pkgs, ... }:
 {
+  imports = [ ../cloud/darwin.nix ];
+
   system.primaryUser = username;
   users.users.${username} = {
     home = "/Users/${username}";

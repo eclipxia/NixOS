@@ -5,6 +5,7 @@
     ../apps
     ../shell
     ../dev
+    ../cloud
   ];
 
   nixpkgs.config.allowUnfree = true;
