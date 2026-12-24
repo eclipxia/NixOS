@@ -4,6 +4,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Fallback for packages broken on unstable; available as `pkgs-stable`.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
+
     nvf = {
       url = "github:NotAShelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,6 +56,9 @@
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Installs and pins Homebrew itself so nix-darwin can manage casks.
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
 
     # age-encrypted secrets, decrypted at activation; see modules/security/secrets.
     agenix = {

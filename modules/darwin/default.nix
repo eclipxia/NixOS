@@ -12,5 +12,15 @@
   # options (gc, optimise, settings) are unavailable with this off.
   nix.enable = false;
 
+  # Homebrew itself is installed and pinned by nix-homebrew; casks and brews
+  # are declared per host under `homebrew.*`.
+  nix-homebrew = {
+    enable = true;
+    user = username;
+    # Adopt an existing /opt/homebrew instead of failing on it.
+    autoMigrate = true;
+  };
+  homebrew.enable = true;
+
   system.stateVersion = 6;
 }

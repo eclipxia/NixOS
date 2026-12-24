@@ -14,11 +14,20 @@ let
 in
 builder {
   inherit system;
-  specialArgs = { inherit inputs hostname username; };
+  specialArgs = {
+    inherit inputs hostname username;
+    pkgs-stable = import inputs.nixpkgs-stable {
+      inherit system;
+      config.allowUnfree = true;
+    };
+  };
   modules = [
     (if isDarwin then inputs.nvf.darwinModules.default else inputs.nvf.nixosModules.default)
     ../modules/common
     (if isDarwin then ../modules/darwin else ../modules/nixos)
+  ]
+  ++ lib.optional isDarwin inputs.nix-homebrew.darwinModules.nix-homebrew
+  ++ [
     ../hosts/${hostname}
     {
       networking.hostName = hostname;
