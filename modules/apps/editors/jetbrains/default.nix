@@ -69,7 +69,26 @@ let
   };
 
   withPlugins =
-    ide: plugins: if plugins == [ ] then ide else pkgs.jetbrains.plugins.addPlugins ide plugins;
+    ide: plugins:
+    if plugins == [ ] then
+      ide
+    else
+      let
+        withIde = pkgs.jetbrains.plugins.addPlugins ide plugins;
+      in
+      # macOS only: addPlugins rewrites Contents/bin, but the macOS package also
+      # has a top-level bin/<ide> launcher that still points at the unpatched
+      # IDE, which disallowedReferences rejects.
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        withIde.overrideAttrs (old: {
+          buildPhase = old.buildPhase + ''
+            for exe in $out/bin/*; do
+              [ -f "$exe" ] && substituteInPlace "$exe" --replace-quiet '${ide}' $out
+            done
+          '';
+        })
+      else
+        withIde;
 
   # Config dir prefix under ~/.config/JetBrains (<prefix><major>.<minor>).
   configPrefix = {
