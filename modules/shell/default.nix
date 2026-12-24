@@ -12,6 +12,17 @@ let
   cfg = config.myConfig.shell;
   fzg = cfg.zsh.fzg;
 
+  # macOS zsh loads modules as .bundle, but nixpkgs builds fzf-tab's as .so.
+  fzfTab =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      pkgs.zsh-fzf-tab.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          ln -s fzftab.so $out/share/fzf-tab/modules/Src/aloxaf/fzftab.bundle
+        '';
+      })
+    else
+      pkgs.zsh-fzf-tab;
+
   # "name=command", split at the first "=".
   parseAlias = builtins.match "([A-Za-z0-9_.:+-]+)=(.+)";
   badAliases = lib.filter (entry: parseAlias entry == null) cfg.aliases;
@@ -249,7 +260,7 @@ in
           fpath=(/run/current-system/sw/share/zsh/site-functions $fpath)
           ${lib.optionalString cfg.zsh.tools.enable ''
             # where the zshrc finds its plugins
-            NIX_FZF_TAB=${pkgs.zsh-fzf-tab}/share/fzf-tab
+            NIX_FZF_TAB=${fzfTab}/share/fzf-tab
             NIX_FAST_SYNTAX_HIGHLIGHTING=${pkgs.zsh-fast-syntax-highlighting}/share/zsh/plugins/fast-syntax-highlighting
             NIX_ZSH_AUTOSUGGESTIONS=${pkgs.zsh-autosuggestions}/share/zsh/plugins/zsh-autosuggestions
           ''}
@@ -301,7 +312,7 @@ in
         zoxide
         eza
         zsh-autosuggestions
-        zsh-fzf-tab
+        fzfTab
         zsh-fast-syntax-highlighting
       ];
     })
