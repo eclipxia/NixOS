@@ -25,11 +25,13 @@
         # extensions = with pkgs.vscode-extensions; [ ];
       };
 
-      # Each IDE also takes plugins = [ <archive derivations> ];
+      # Every IDE gets the free plugins in modules/apps/editors/jetbrains/plugins.nix
+      # (IdeaVim, Dracula, ...); an IDE also takes extra plugins = [ <derivations> ];
       jetbrains = {
         # Rider and CLion are marked insecure in nixpkgs right now (CVEs);
         # enabling them needs permitInsecure = true.
         permitInsecure = false;
+        ideavimrc = ../../modules/apps/editors/jetbrains/ideavimrc; # linked at ~/.ideavimrc
         intellij.enable = true; # Java, Kotlin
         rider.enable = false; # C# / .NET
         pycharm.enable = false;

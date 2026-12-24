@@ -1,0 +1,159 @@
+" IdeaVim port of eclipxia/nvim (init.lua, settings.lua, keymaps.lua and the
+" plugin keys). Lives at ~/.ideavimrc. Same layout as .vsvimrc.
+" Action ids: run :actionlist in the IDE to look one up.
+
+let mapleader=" "
+
+" ---- settings -------------------------------------------------------------
+set number relativenumber
+set ignorecase smartcase
+set hlsearch incsearch
+set scrolloff=5
+set showmode
+" nvim leaves 'clipboard' unset, so y/d/p stay in vim registers
+
+" ---- plugins (nvim-surround, native gc, highlight on yank, which-key) ----
+set surround
+set commentary
+set highlightedyank
+set easymotion
+" which-key popup for <leader> (needs notimeout so it can wait for the next key)
+set which-key
+set notimeout
+
+" ---- core (keymaps.lua) ---------------------------------------------------
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
+nnoremap n nzzzv
+nnoremap N Nzzzv
+
+" move selected lines
+vnoremap J :m '>+1<CR>gv=gv
+vnoremap K :m '<-2<CR>gv=gv
+
+nnoremap <leader>w :w<CR>
+nnoremap <leader>q :q<CR>
+nnoremap <leader>bd :bd!<CR>
+
+" split navigation
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" move split positions
+nnoremap <C-S-h> <C-w>H
+nnoremap <C-S-l> <C-w>L
+nnoremap <C-S-k> <C-w>K
+nnoremap <C-S-j> <C-w>J
+
+" buffer (tab) navigation
+nnoremap [b :action PreviousTab<CR>
+nnoremap ]b :action NextTab<CR>
+nnoremap <C-M-k> :action PreviousTab<CR>
+nnoremap <C-M-j> :action NextTab<CR>
+
+" command mode shortcut
+nnoremap <C-;> :
+vnoremap <C-;> :
+
+" comment toggle (native gcc/gc in nvim)
+nmap <leader>/ gcc
+vmap <leader>/ gc
+
+" ---- completion menu (blink.cmp: <C-j> next, <C-k> previous, <CR> confirm) ----
+" The popup handles EditorDown/EditorUp while it is open; <CR> already accepts.
+inoremap <C-j> <Action>(EditorDown)
+inoremap <C-k> <Action>(EditorUp)
+
+" ---- LSP (lspconfig.lua) --------------------------------------------------
+nnoremap gd :action GotoDeclaration<CR>
+nnoremap gD :action GotoDeclaration<CR>
+nnoremap gR :action FindUsages<CR>
+nnoremap gi :action GotoImplementation<CR>
+nnoremap gt :action GotoTypeDeclaration<CR>
+nnoremap K  :action QuickJavaDoc<CR>
+nnoremap <leader>ca :action ShowIntentionActions<CR>
+vnoremap <leader>ca :action ShowIntentionActions<CR>
+nnoremap <leader>rn :action RenameElement<CR>
+nnoremap <leader>D :action ActivateProblemsViewToolWindow<CR>
+nnoremap <leader>d :action ShowErrorDescription<CR>
+nnoremap ]d :action GotoNextError<CR>
+nnoremap [d :action GotoPreviousError<CR>
+nnoremap <leader>oi :action OptimizeImports<CR>
+
+" java extract (jdtls: <leader>ev / ec / em)
+nnoremap <leader>ev :action IntroduceVariable<CR>
+vnoremap <leader>ev :action IntroduceVariable<CR>
+nnoremap <leader>ec :action IntroduceConstant<CR>
+vnoremap <leader>ec :action IntroduceConstant<CR>
+vnoremap <leader>em :action ExtractMethod<CR>
+
+" java tests (jdtls: <leader>tc / tm)
+nnoremap <leader>tc :action RunClass<CR>
+nnoremap <leader>tm :action RunContextGroup<CR>
+
+" new java/c# type (<leader>nf), package/folder (<leader>nd)
+nnoremap <leader>nf :action NewElement<CR>
+nnoremap <leader>nd :action NewElement<CR>
+
+" format (conform.lua)
+nnoremap <leader>f :action ReformatCode<CR>
+vnoremap <leader>f :action ReformatCode<CR>
+
+" ---- treesitter-textobjects motions --------------------------------------
+nnoremap ]f :action MethodDown<CR>
+nnoremap [f :action MethodUp<CR>
+
+" ---- telescope / snacks picker -------------------------------------------
+nnoremap <leader>ff :action GotoFile<CR>
+nnoremap <leader>fg :action FindInPath<CR>
+nnoremap <leader>fb :action Switcher<CR>
+nnoremap <leader>fh :action HelpTopics<CR>
+nnoremap <leader>fc :action Vcs.ShowTabbedFileHistory<CR>
+nnoremap <leader>ws :action GotoSymbol<CR>
+nnoremap <leader>ft :action ActivateTODOToolWindow<CR>
+nnoremap <leader>re :registers<CR>
+nnoremap <leader>nh :action ActivateNotificationsToolWindow<CR>
+nnoremap <leader>nx :action CloseAllNotifications<CR>
+
+" ---- nvim-tree / toggleterm / undotree -----------------------------------
+nnoremap <leader>e :action ActivateProjectToolWindow<CR>
+nnoremap <leader>t :action ActivateTerminalToolWindow<CR>
+nnoremap <leader>u :action LocalHistory.ShowHistory<CR>
+
+" ---- git (fugitive / gitsigns) -------------------------------------------
+nnoremap <leader>gs :action ActivateCommitToolWindow<CR>
+nnoremap <leader>gb :action Annotate<CR>
+nnoremap <leader>gd :action Compare.SameVersion<CR>
+nnoremap <leader>gl :action ActivateVersionControlToolWindow<CR>
+nnoremap ]c :action VcsShowNextChangeMarker<CR>
+nnoremap [c :action VcsShowPrevChangeMarker<CR>
+
+" ---- debugging (nvim-dap, <leader>x*) ------------------------------------
+nnoremap <leader>xb :action ToggleLineBreakpoint<CR>
+nnoremap <leader>xc :action Debug<CR>
+nnoremap <leader>xo :action StepOver<CR>
+nnoremap <leader>xi :action StepInto<CR>
+nnoremap <leader>xO :action StepOut<CR>
+nnoremap <leader>xq :action Stop<CR>
+nnoremap <leader>xu :action ActivateDebugToolWindow<CR>
+
+" ---- harpoon -> IDE bookmarks --------------------------------------------
+" <leader>a adds, <leader>m opens the list, <leader>1..4 jump to bookmark 1..4
+nnoremap <leader>a :action ToggleBookmark<CR>
+nnoremap <leader>m :action ShowBookmarks<CR>
+nnoremap <leader>1 :action GotoBookmark1<CR>
+nnoremap <leader>2 :action GotoBookmark2<CR>
+nnoremap <leader>3 :action GotoBookmark3<CR>
+nnoremap <leader>4 :action GotoBookmark4<CR>
+
+" ---- which-key group labels ----------------------------------------------
+let g:WhichKeyDesc_find = "<leader>f Find"
+let g:WhichKeyDesc_git = "<leader>g Git"
+let g:WhichKeyDesc_debug = "<leader>x Debug"
+let g:WhichKeyDesc_new = "<leader>n New / notifications"
+let g:WhichKeyDesc_test = "<leader>t Terminal / test"
+let g:WhichKeyDesc_extract = "<leader>e Explorer / extract"
+let g:WhichKeyDesc_code = "<leader>c Code actions"
+let g:WhichKeyDesc_buffer = "<leader>b Buffer"

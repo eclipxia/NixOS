@@ -5,7 +5,9 @@
 {
   config,
   lib,
+  options,
   pkgs,
+  username,
   ...
 }:
 let
@@ -68,6 +70,71 @@ let
 
   withPlugins =
     ide: plugins: if plugins == [ ] then ide else pkgs.jetbrains.plugins.addPlugins ide plugins;
+
+  # Config dir prefix under ~/.config/JetBrains (<prefix><major>.<minor>).
+  configPrefix = {
+    intellij = "IntelliJIdea";
+    rider = "Rider";
+    pycharm = "PyCharm";
+    webstorm = "WebStorm";
+    clion = "CLion";
+    rustrover = "RustRover";
+    goland = "GoLand";
+    phpstorm = "PhpStorm";
+    rubymine = "RubyMine";
+    datagrip = "DataGrip";
+    dataspell = "DataSpell";
+    aqua = "Aqua";
+    mps = "MPS";
+  };
+  isDarwin = options ? launchd;
+  home = config.users.users.${username}.home;
+  configRoot =
+    if isDarwin then "${home}/Library/Application Support/JetBrains" else "${home}/.config/JetBrains";
+  configDir =
+    name:
+    "${configRoot}/${configPrefix.${name}}${
+      lib.concatStringsSep "." (lib.take 2 (lib.splitVersion ides.${name}.package.version))
+    }";
+
+  # Dracula Void theme id (themeProvider in the plugin's plugin.xml).
+  settings = [
+    {
+      file = "options/laf.xml";
+      root = "application";
+      component = "LafManager";
+      elements = [
+        {
+          tag = "laf";
+          attrs.themeId = "762da0bf-0352-4050-ada0-bf035210507f";
+        }
+      ];
+    }
+    {
+      file = "options/editor-font.xml";
+      root = "application";
+      component = "DefaultFont";
+      options = {
+        FONT_FAMILY = "JetBrains Mono";
+        FONT_SIZE = "14";
+        FONT_SIZE_2D = "14.0";
+      };
+    }
+    {
+      # Visual guide and hard wrap at 80, like textwidth/colorcolumn.
+      file = "codestyles/Default.xml";
+      root = "code_scheme";
+      options.RIGHT_MARGIN = "80";
+    }
+  ];
+  seedSpec = pkgs.writeText "jetbrains-settings.json" (
+    builtins.toJSON (
+      lib.mapAttrsToList (name: _: {
+        dir = configDir name;
+        edits = settings;
+      }) (lib.filterAttrs (name: _: cfg.${name}.enable) ides)
+    )
+  );
 in
 {
   options.myConfig.apps.editors.jetbrains =
@@ -77,15 +144,45 @@ in
       plugins = lib.mkOption {
         type = lib.types.listOf lib.types.package;
         default = [ ];
-        example = lib.literalExpression "[ (pkgs.fetchurl { url = \"...\"; hash = \"...\"; }) ]";
+        example = lib.literalExpression "[ (pkgs.fetchzip { url = \"...\"; hash = \"...\"; }) ]";
         description = ''
-          Plugin archives (.zip or .jar derivations, e.g. from pkgs.fetchurl)
-          baked into the IDE. Empty keeps the stock IDE, where plugins are
+          Plugins baked into the IDE: unpacked zips (pkgs.fetchzip) or single
+          .jar files (pkgs.fetchurl). Empty keeps the stock IDE, where plugins are
           installed from inside it.
         '';
       };
     }) ides
     // {
+      commonPlugins = lib.mkOption {
+        type = lib.types.listOf lib.types.package;
+        default = import ./plugins.nix { inherit pkgs; };
+        defaultText = lib.literalMD "free plugins in `./plugins.nix`";
+        description = ''
+          Plugins added to every enabled IDE (IdeaVim and its extensions, Dracula Void
+          theme, Rainbow Brackets Lite, Discord presence), before its own `plugins`.
+        '';
+      };
+
+      seedSettings = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          At boot, fill in settings that are still unset in each enabled IDE's
+          config dir (Dracula Void theme, JetBrains Mono 14, 80 column margin). Values
+          already set, including by you in the IDE, are never overwritten.
+          Runs at boot on NixOS, at each switch on nix-darwin.
+        '';
+      };
+
+      ideavimrc = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = ''
+          IdeaVim config, linked at ~/.ideavimrc (an existing real file there
+          is replaced).
+        '';
+      };
+
       permitInsecure = lib.mkEnableOption ''
         building the enabled IDEs even when nixpkgs marks them insecure. At the
         moment that is Rider and CLion (CVE-2026-111497 and CVE-2026-114938,
@@ -94,18 +191,55 @@ in
       '';
     };
 
-  config = {
-    environment.systemPackages = lib.concatLists (
-      lib.mapAttrsToList (
-        name: ide: lib.optional cfg.${name}.enable (withPlugins ide.package cfg.${name}.plugins)
-      ) ides
-    );
+  config = lib.mkMerge [
+    (lib.optionalAttrs (options ? systemd) {
+      systemd.tmpfiles.rules = lib.optional (
+        cfg.ideavimrc != null
+      ) "L+ ${home}/.ideavimrc - - - - ${cfg.ideavimrc}";
 
-    # Only the packages that are enabled; names that are not insecure are inert.
-    nixpkgs.config.permittedInsecurePackages = lib.optionals cfg.permitInsecure (
-      lib.concatLists (
-        lib.mapAttrsToList (name: ide: lib.optional cfg.${name}.enable ide.package.name) ides
-      )
-    );
-  };
+      # The IDE rewrites its settings while it runs, so this goes at boot, before
+      # login. After a rebuild, close the IDE and run
+      # `sudo systemctl restart jetbrains-settings`.
+      systemd.services.jetbrains-settings = lib.mkIf cfg.seedSettings {
+        description = "Seed unset JetBrains IDE settings";
+        wantedBy = [ "multi-user.target" ];
+        restartTriggers = [ seedSpec ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          User = username;
+          ExecStart = "${pkgs.python3}/bin/python3 -I ${./seed-settings.py} ${seedSpec}";
+        };
+      };
+    })
+    # nix-darwin has no systemd: link and seed from the activation script (root),
+    # seeding as the user. Seeding only fills unset values, so it is safe to run
+    # on every switch, but close the IDE first or it overwrites them on exit.
+    (lib.optionalAttrs isDarwin {
+      system.activationScripts.postActivation.text = ''
+        ${lib.optionalString (cfg.ideavimrc != null) ''
+          ln -sfn ${cfg.ideavimrc} "${home}/.ideavimrc"
+          chown -h ${username} "${home}/.ideavimrc"
+        ''}
+        ${lib.optionalString cfg.seedSettings ''
+          /usr/bin/sudo -u ${username} ${pkgs.python3}/bin/python3 -I ${./seed-settings.py} ${seedSpec} || true
+        ''}
+      '';
+    })
+    {
+      environment.systemPackages = lib.concatLists (
+        lib.mapAttrsToList (
+          name: ide:
+          lib.optional cfg.${name}.enable (withPlugins ide.package (cfg.commonPlugins ++ cfg.${name}.plugins))
+        ) ides
+      );
+
+      # Only the packages that are enabled; names that are not insecure are inert.
+      nixpkgs.config.permittedInsecurePackages = lib.optionals cfg.permitInsecure (
+        lib.concatLists (
+          lib.mapAttrsToList (name: ide: lib.optional cfg.${name}.enable ide.package.name) ides
+        )
+      );
+    }
+  ];
 }
