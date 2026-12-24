@@ -46,6 +46,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # KiwiDesk config and its nix-darwin module (macOS only).
+    kiwidesk-config = {
+      url = "github:eclipxia/kiwidesk-config";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Parallel tmux windows with git worktrees; nixpkgs does not package it.
     workmux = {
       url = "github:raine/workmux";

@@ -1,7 +1,8 @@
 # The MacBook (nix-darwin). Laid out like hosts/nixos-desktop.
-{ username, ... }:
+{ inputs, username, ... }:
 {
   imports = [
+    inputs.kiwidesk-config.darwinModules.default
     ./apps.nix
     ./shell.nix
     ./dev.nix

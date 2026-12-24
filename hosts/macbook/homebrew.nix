@@ -63,7 +63,6 @@
       "jordanbaird-ice"
       "kde-connect"
       "keycastr"
-      "kiwidesk"
       "libreoffice"
       "monal"
       "orbstack"
