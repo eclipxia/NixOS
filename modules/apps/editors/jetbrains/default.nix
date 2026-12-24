@@ -13,9 +13,45 @@
 let
   cfg = config.myConfig.apps.editors.jetbrains;
 
+  # nixpkgs lags JetBrains' releases by days. IntelliJ is a prebuilt archive, so
+  # a newer release is just a new url, hash and build number. Used only while
+  # nixpkgs is older than this, and only for the platforms listed; delete once
+  # nixpkgs catches up.
+  intellijPin = {
+    version = "2026.3.2";
+    buildNumber = "263.9005.84";
+    # Download name suffix and the hash JetBrains publishes next to it.
+    files = {
+      x86_64-linux = {
+        suffix = ".tar.gz";
+        hash = "sha256-wZRhZZ3AfsWBy05DuK0YSaQkK9kLV0OVGHdIzB6HkHA=";
+      };
+      aarch64-darwin = {
+        suffix = "-aarch64.dmg";
+        hash = "sha256-8K21j8+b8RX41cBmaE206EBYsIQFXo0+cFj9bNonYbo=";
+      };
+      x86_64-darwin = {
+        suffix = ".dmg";
+        hash = "sha256-M8BYyxzY/ZNRbYTyEi7cIJfw1gWNrOqUq3Nt6Q6K2aQ=";
+      };
+    };
+  };
+  intellijFile = intellijPin.files.${pkgs.stdenv.hostPlatform.system} or null;
+  intellij =
+    if intellijFile != null && lib.versionOlder pkgs.intellij-idea.version intellijPin.version then
+      pkgs.intellij-idea.overrideAttrs (_: {
+        inherit (intellijPin) version buildNumber;
+        src = pkgs.fetchurl {
+          url = "https://download.jetbrains.com/idea/ideaIU-${intellijPin.version}${intellijFile.suffix}";
+          inherit (intellijFile) hash;
+        };
+      })
+    else
+      pkgs.intellij-idea;
+
   ides = {
     intellij = {
-      package = pkgs.intellij-idea;
+      package = intellij;
       description = "IntelliJ IDEA (Java, Kotlin)";
     };
     rider = {
