@@ -55,6 +55,17 @@ if [[ $OSTYPE == darwin* ]]; then
 	alias rebuild='sudo -H darwin-rebuild switch --flake ~/git/NixOS#$(hostname -s)'
 	alias update='nix flake update --flake ~/git/NixOS && sudo -H darwin-rebuild switch --flake ~/git/NixOS#$(hostname -s)'
 else
+	# Rebuild the MacBook from here over Tailscale. The Mac builds itself (a
+	# Linux box cannot build aarch64-darwin), so it pulls from GitHub: push first.
+	rebuild-mac() {
+		local repo=~/git/NixOS
+		git -C $repo fetch -q || return
+		if [[ -n $(git -C $repo log '@{u}..HEAD' --oneline) ]]; then
+			echo "rebuild-mac: unpushed commits, push first (the Mac pulls from GitHub)" >&2
+			return 1
+		fi
+		ssh -t ${1:-macbook} "zsh -lc 'cd ~/git/NixOS && git pull --rebase --autostash && sudo -H darwin-rebuild switch --flake .#macbook'"
+	}
 	alias rebuild='sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
 	alias update='nix flake update --flake ~/git/NixOS && sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
 fi
