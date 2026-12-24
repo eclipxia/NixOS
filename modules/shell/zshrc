@@ -52,8 +52,8 @@ fi
 	source ${NIX_PROJECT_FZF:-$HOME/scrips/project-fzf.sh}
 export MANPAGER='nvim +Man!'
 if [[ $OSTYPE == darwin* ]]; then
-	alias rebuild="sudo -H nix run nix-darwin#darwin-rebuild -- switch --flake ~/.config/nix-darwin"
-	alias update="nix flake update --flake ~/.config/nix-darwin && sudo -H nix run nix-darwin#darwin-rebuild -- switch --flake ~/.config/nix-darwin"
+	alias rebuild='sudo -H darwin-rebuild switch --flake ~/git/NixOS#$(hostname -s)'
+	alias update='nix flake update --flake ~/git/NixOS && sudo -H darwin-rebuild switch --flake ~/git/NixOS#$(hostname -s)'
 else
 	alias rebuild='sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
 	alias update='nix flake update --flake ~/git/NixOS && sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
