@@ -79,6 +79,50 @@ let
       ${update} add-last ip-dhcp-host ${host " ip='${lib.head (lib.splitString "/" card.ip)}'"} --live --config
     '';
 
+  # Handed to the installer ISO as systemd credentials in the VM's SMBIOS data:
+  # a service, what starts it, and the script it runs. See install.sh.
+  installerCredentials =
+    name: vm:
+    let
+      ref = lib.splitString "#" vm.flake;
+    in
+    {
+      "vm-install.script" = pkgs.writeText "vm-install-${name}.sh" ''
+        flake=${escapeShellArg (lib.head ref)}
+        host=${escapeShellArg (lib.last ref)}
+        ${builtins.readFile ./install.sh}
+      '';
+      "systemd.extra-unit.vm-install.service" = pkgs.writeText "vm-install.service" ''
+        [Unit]
+        Description=Install NixOS from a flake
+        # The installed system sees the credentials too.
+        ConditionPathExists=/iso/nix-store.squashfs
+        Wants=network-online.target
+        After=network-online.target
+
+        [Service]
+        Type=oneshot
+        TimeoutStartSec=infinity
+        LoadCredential=vm-install.script
+        Environment=PATH=/run/wrappers/bin:/run/current-system/sw/bin
+        ExecStart=/run/current-system/sw/bin/bash %d/vm-install.script
+        StandardOutput=journal+console
+        StandardError=journal+console
+      '';
+      "systemd.unit-dropin.multi-user.target" = pkgs.writeText "vm-install-wants.conf" ''
+        [Unit]
+        Wants=vm-install.service
+      '';
+    };
+
+  installerArgs =
+    name: vm:
+    lib.concatStrings (
+      lib.mapAttrsToList (credential: file: ''
+        smbios+=" -smbios type=11,value=io.systemd.credential.binary:${credential}=$(base64 -w0 ${file})"
+      '') (installerCredentials name vm)
+    );
+
   vmService =
     name: vm:
     let
@@ -143,9 +187,15 @@ let
           if [ ! -e ${escapeShellArg disk} ]; then
             ${createDisk}
           fi
+          extra=()
+          ${lib.optionalString (vm.flake != null) ''
+            smbios=
+            ${installerArgs name vm}
+            extra+=("--qemu-commandline=$smbios")
+          ''}
           xml=$(mktemp)
           trap 'rm -f "$xml"' EXIT
-          virt-install ${lib.escapeShellArgs args} >"$xml"
+          virt-install ${lib.escapeShellArgs args} "''${extra[@]}" >"$xml"
           virsh define "$xml"
         fi
         virsh autostart ${lib.optionalString (!vm.autostart) "--disable"} ${escapeShellArg name}
@@ -194,6 +244,17 @@ in
                   hosts/nixos-vm.
                 '';
               };
+              flake = mkOption {
+                type = types.nullOr (types.strMatching "[^#]+#[^#]+");
+                default = null;
+                example = "github:eclipxia/NixOS#nixos-vm";
+                description = ''
+                  With a NixOS `iso`: install this flake host on the first start,
+                  without any typing. The flake must be fetchable without
+                  credentials. Its host either uses disko, or mounts / and /boot
+                  by the labels nixos and ESP. Only a blank disk is installed to.
+                '';
+              };
               diskPath = mkOption {
                 type = types.strMatching "/.+";
                 default = "/var/lib/libvirt/images/${name}.qcow2";
@@ -234,6 +295,10 @@ in
           # guest.nix derives the MAC addresses from the host name.
           assertion = vm.nixos == null || vm.nixos == name;
           message = "myConfig.virtualisation.vms.${name}: nixos must be \"${name}\", the VM's own name.";
+        }
+        {
+          assertion = vm.flake == null || (vm.iso != null && !vm.secureBoot && vm.interfaces != [ ]);
+          message = "myConfig.virtualisation.vms.${name}: flake needs a NixOS iso, a network card and secureBoot off.";
         }
         {
           assertion = lib.all (card: card.name != "") vm.interfaces;

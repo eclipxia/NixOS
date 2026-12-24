@@ -5,6 +5,12 @@
     vms = {
       # NixOS, configured in hosts/nixos-vm; its hardware is in vm.nix there.
       nixos-vm = import ../nixos-vm/vm.nix;
+      # NixOS installed from a flake by the ISO, on the first start.
+      # from-iso = {
+      #   iso = "/home/eclipxia/Downloads/nixos-minimal.iso";
+      #   flake = "github:eclipxia/NixOS#nixos-vm";
+      # };
+
       # windows = {
       #   iso = "/home/eclipxia/Downloads/Win11.iso";
       #   os = "win11";
