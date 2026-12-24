@@ -1,6 +1,8 @@
 # Language runtimes and SDKs.
 {
   myConfig.dev = {
+    devenv.enable = true; # devenv + direnv; see devenv.sh
+    secretspec.enable = true; # secretspec.dev
     java = {
       versions = [
         "17"
