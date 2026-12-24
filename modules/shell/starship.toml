@@ -689,7 +689,7 @@ style = "bold blue"
 impure_msg = "impure"
 pure_msg = "pure"
 unknown_msg = "?"
-disabled = false
+disabled = true
 heuristic = false
 
 [nodejs]
