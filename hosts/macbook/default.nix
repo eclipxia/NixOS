@@ -5,6 +5,7 @@
     ./apps.nix
     ./shell.nix
     ./dev.nix
+    ./homebrew.nix
   ];
 
   # Remote Login (sshd), so the desktop can run `rebuild-mac` over Tailscale.
