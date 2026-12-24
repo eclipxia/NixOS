@@ -8,11 +8,9 @@
   };
   programs.zsh.enable = true;
 
-  nix.gc = {
-    automatic = true;
-    options = "--delete-older-than 14d";
-  };
-  nix.optimise.automatic = true;
+  # Determinate Nix manages the daemon, flakes and nix.conf; nix-darwin's nix.*
+  # options (gc, optimise, settings) are unavailable with this off.
+  nix.enable = false;
 
   system.stateVersion = 6;
 }

@@ -1,5 +1,5 @@
 # Shared by NixOS and nix-darwin.
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 {
   imports = [
     ../apps
@@ -9,7 +9,7 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  nix.settings = {
+  nix.settings = lib.mkIf config.nix.enable {
     experimental-features = [
       "nix-command"
       "flakes"
