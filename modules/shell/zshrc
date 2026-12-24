@@ -48,6 +48,8 @@ fi
 	source ${NIX_FAST_SYNTAX_HIGHLIGHTING:-$HOME/fast-syntax-highlighting}/fast-syntax-highlighting.plugin.zsh
 (( $+commands[starship] )) && eval "$(starship init zsh)"
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+# nix-shell, nix develop and nix shell start zsh instead of bash
+(( $+commands[nix-your-shell] )) && eval "$(nix-your-shell zsh)"
 [[ -r ${NIX_PROJECT_FZF:-$HOME/scrips/project-fzf.sh} ]] &&
 	source ${NIX_PROJECT_FZF:-$HOME/scrips/project-fzf.sh}
 export MANPAGER='nvim +Man!'

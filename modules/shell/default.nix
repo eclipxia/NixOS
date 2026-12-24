@@ -180,7 +180,7 @@ in
 
       tools.enable = lib.mkEnableOption ''
         the programs and plugins the shipped zshrc uses: fzf, starship,
-        zoxide, eza, zsh-autosuggestions, fzf-tab and fast-syntax-highlighting
+        zoxide, eza, zsh-autosuggestions, fzf-tab, fast-syntax-highlighting and nix-your-shell
       '';
     };
   };
@@ -314,6 +314,7 @@ in
         zsh-autosuggestions
         fzfTab
         zsh-fast-syntax-highlighting
+        nix-your-shell
       ];
     })
 
