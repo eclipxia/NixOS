@@ -1,6 +1,7 @@
 # libvirt/QEMU virtual machines, declared in the config. NixOS only.
 #   myConfig.virtualisation.enable = true;
 #   myConfig.virtualisation.vms.windows = { iso = "/path/to.iso"; };
+#   myConfig.virtualisation.vms.nixos-vm = { nixos = "nixos-vm"; };
 #
 # A rebuild creates the VMs that do not exist yet, powered off; start them from
 # virt-manager. Existing VMs and disks are never changed or deleted, so edit
@@ -8,6 +9,7 @@
 # recreate one; its disk is kept).
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -15,11 +17,84 @@
 let
   cfg = config.myConfig.virtualisation;
   inherit (lib) mkOption types escapeShellArg;
+  interfaces = import ./interfaces.nix { inherit lib; };
+
+  # Every card of every VM, with its MAC address.
+  cards = lib.concatLists (
+    lib.mapAttrsToList (
+      vm: value:
+      lib.imap0 (
+        i: card:
+        card
+        // {
+          inherit vm;
+          mac = interfaces.mac vm i;
+        }
+      ) value.interfaces
+    ) cfg.vms
+  );
+  natCards = lib.filter (card: card.type == "nat") cards;
+  natNetworks = lib.unique ([ "default" ] ++ map (card: card.name) natCards);
+  segments = lib.unique (map (card: card.name) (lib.filter (card: card.type == "segment") cards));
+
+  networkArg =
+    card:
+    {
+      nat = "network=${card.name}";
+      bridge = "bridge=${card.name}";
+      segment = "network=segment-${card.name}";
+    }
+    .${card.type};
+
+  # A segment is a libvirt network with no address, routing or DHCP.
+  defineSegment =
+    name:
+    let
+      network = "segment-${name}";
+      xml = pkgs.writeText "${network}.xml" ''
+        <network>
+          <name>${network}</name>
+          <bridge stp="on" delay="0"/>
+        </network>
+      '';
+    in
+    ''
+      virsh net-info ${escapeShellArg network} >/dev/null 2>&1 || virsh net-define ${xml}
+      virsh net-autostart ${escapeShellArg network}
+      virsh net-list --name | grep -qxF ${escapeShellArg network} || virsh net-start ${escapeShellArg network}
+    '';
+
+  # A static NAT address is a DHCP reservation, so it works with any guest OS.
+  # The old one is dropped first, so changing or removing `ip` applies.
+  reserveAddress =
+    card:
+    let
+      update = "virsh net-update ${escapeShellArg card.name}";
+      host = ip: escapeShellArg "<host mac='${card.mac}'${ip}/>";
+    in
+    ''
+      ${update} delete ip-dhcp-host ${host ""} --live --config 2>/dev/null || true
+    ''
+    + lib.optionalString (card.ip != null) ''
+      ${update} add-last ip-dhcp-host ${host " ip='${lib.head (lib.splitString "/" card.ip)}'"} --live --config
+    '';
 
   vmService =
     name: vm:
     let
-      disk = "/var/lib/libvirt/images/${name}.qcow2";
+      disk = vm.diskPath;
+
+      # The disk of a NixOS guest is copied from an image of its flake host.
+      guest = inputs.self.nixosConfigurations.${vm.nixos}.config;
+      createDisk =
+        if vm.nixos == null then
+          "qemu-img create -f qcow2 ${escapeShellArg disk} ${toString vm.disk}G"
+        else
+          ''
+            qemu-img convert -O qcow2 ${guest.system.build.image}/${guest.image.filePath} ${escapeShellArg "${disk}.tmp"}
+            qemu-img resize ${escapeShellArg "${disk}.tmp"} ${toString vm.disk}G
+            mv ${escapeShellArg "${disk}.tmp"} ${escapeShellArg disk}
+          '';
       args = [
         "--connect=qemu:///system"
         "--name=${name}"
@@ -30,12 +105,17 @@ let
         "--boot=firmware=efi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=${lib.boolToYesNo vm.secureBoot}"
         "--tpm=default"
         "--disk=path=${disk},format=qcow2,boot.order=1"
-        "--network=network=default"
         "--graphics=spice"
         # Only describe the VM, booting the disk first; `virsh define` adds it.
         "--import"
         "--print-xml"
       ]
+      ++ (
+        if vm.interfaces == [ ] then
+          [ "--network=none" ]
+        else
+          lib.imap0 (i: card: "--network=${networkArg card},mac=${interfaces.mac name i}") vm.interfaces
+      )
       # The empty disk is not bootable, so the first boot falls through to this.
       ++ lib.optional (vm.iso != null) "--disk=path=${vm.iso},device=cdrom,boot.order=2";
     in
@@ -45,7 +125,7 @@ let
       requires = [ "libvirtd.service" ];
       after = [
         "libvirtd.service"
-        "libvirt-default-network.service"
+        "libvirt-networks.service"
       ];
       path = [
         config.virtualisation.libvirtd.package
@@ -59,9 +139,10 @@ let
       script = ''
         export LIBVIRT_DEFAULT_URI=qemu:///system
         if ! virsh dominfo ${escapeShellArg name} >/dev/null 2>&1; then
-          mkdir -p /var/lib/libvirt/images
-          [ -e ${escapeShellArg disk} ] ||
-            qemu-img create -f qcow2 ${escapeShellArg disk} ${toString vm.disk}G
+          mkdir -p ${escapeShellArg (dirOf disk)}
+          if [ ! -e ${escapeShellArg disk} ]; then
+            ${createDisk}
+          fi
           xml=$(mktemp)
           trap 'rm -f "$xml"' EXIT
           virt-install ${lib.escapeShellArgs args} >"$xml"
@@ -79,51 +160,92 @@ in
       default = { };
       description = "Virtual machines to create, by name.";
       type = types.attrsOf (
-        types.submodule {
-          options = {
-            memory = mkOption {
-              type = types.ints.positive;
-              default = 4096;
-              description = "Memory in MiB.";
+        types.submodule (
+          { name, ... }:
+          {
+            options = {
+              memory = mkOption {
+                type = types.ints.positive;
+                default = 4096;
+                description = "Memory in MiB.";
+              };
+              cpus = mkOption {
+                type = types.ints.positive;
+                default = 4;
+                description = "Virtual CPUs.";
+              };
+              disk = mkOption {
+                type = types.ints.positive;
+                default = 64;
+                description = "Disk size in GiB. The file grows as it is used.";
+              };
+              iso = mkOption {
+                type = types.nullOr types.str;
+                default = null;
+                description = "Install ISO, as a string so it is not copied into the Nix store.";
+              };
+              nixos = mkOption {
+                type = types.nullOr types.str;
+                default = null;
+                example = "nixos-vm";
+                description = ''
+                  Name of a host in this flake's nixosConfigurations to install
+                  on the disk. It must import nixpkgs' disk-image.nix; see
+                  hosts/nixos-vm.
+                '';
+              };
+              diskPath = mkOption {
+                type = types.strMatching "/.+";
+                default = "/var/lib/libvirt/images/${name}.qcow2";
+                description = "Where the disk file is created. An existing file is used as it is.";
+              };
+              interfaces = interfaces.option;
+              os = mkOption {
+                type = types.str;
+                default = "detect=on,require=off";
+                example = "win11";
+                description = "virt-install --osinfo value; see `virt-install --osinfo list`.";
+              };
+              secureBoot = mkOption {
+                type = types.bool;
+                default = false;
+                description = "UEFI secure boot. Windows 11 wants it; many Linux ISOs do not boot with it.";
+              };
+              autostart = mkOption {
+                type = types.bool;
+                default = false;
+                description = "Start the VM when the host boots.";
+              };
             };
-            cpus = mkOption {
-              type = types.ints.positive;
-              default = 4;
-              description = "Virtual CPUs.";
-            };
-            disk = mkOption {
-              type = types.ints.positive;
-              default = 64;
-              description = "Disk size in GiB. The file grows as it is used.";
-            };
-            iso = mkOption {
-              type = types.nullOr types.str;
-              default = null;
-              description = "Install ISO, as a string so it is not copied into the Nix store.";
-            };
-            os = mkOption {
-              type = types.str;
-              default = "detect=on,require=off";
-              example = "win11";
-              description = "virt-install --osinfo value; see `virt-install --osinfo list`.";
-            };
-            secureBoot = mkOption {
-              type = types.bool;
-              default = false;
-              description = "UEFI secure boot. Windows 11 wants it; many Linux ISOs do not boot with it.";
-            };
-            autostart = mkOption {
-              type = types.bool;
-              default = false;
-              description = "Start the VM when the host boots.";
-            };
-          };
-        }
+          }
+        )
       );
     };
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = lib.concatLists (
+      lib.mapAttrsToList (name: vm: [
+        {
+          assertion = vm.nixos == null || vm.iso == null;
+          message = "myConfig.virtualisation.vms.${name}: set nixos or iso, not both.";
+        }
+        {
+          # guest.nix derives the MAC addresses from the host name.
+          assertion = vm.nixos == null || vm.nixos == name;
+          message = "myConfig.virtualisation.vms.${name}: nixos must be \"${name}\", the VM's own name.";
+        }
+        {
+          assertion = lib.all (card: card.name != "") vm.interfaces;
+          message = "myConfig.virtualisation.vms.${name}: bridge and segment cards need a name.";
+        }
+        {
+          assertion = vm.nixos != null || lib.all (card: card.type == "nat" || card.ip == null) vm.interfaces;
+          message = "myConfig.virtualisation.vms.${name}: a static bridge or segment ip needs a NixOS guest; set it inside other systems.";
+        }
+      ]) cfg.vms
+    );
+
     virtualisation.libvirtd = {
       enable = true;
       qemu.swtpm.enable = true; # emulated TPM
@@ -138,9 +260,9 @@ in
     ];
 
     systemd.services = {
-      # libvirt defines its "default" NAT network but leaves it stopped.
-      libvirt-default-network = {
-        description = "Start libvirt's default network";
+      # The networks the VMs use. libvirt leaves "default" stopped.
+      libvirt-networks = {
+        description = "Set up libvirt networks and address reservations";
         wantedBy = [ "multi-user.target" ];
         requires = [ "libvirtd.service" ];
         after = [ "libvirtd.service" ];
@@ -154,8 +276,12 @@ in
         };
         script = ''
           export LIBVIRT_DEFAULT_URI=qemu:///system
-          virsh net-autostart default
-          virsh net-list --name | grep -qx default || virsh net-start default
+          ${lib.concatMapStrings (network: ''
+            virsh net-autostart ${escapeShellArg network}
+            virsh net-list --name | grep -qxF ${escapeShellArg network} || virsh net-start ${escapeShellArg network}
+          '') natNetworks}
+          ${lib.concatMapStrings defineSegment segments}
+          ${lib.concatMapStrings reserveAddress natCards}
         '';
       };
     }

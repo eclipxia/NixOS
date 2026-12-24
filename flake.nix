@@ -106,6 +106,13 @@
           system = "x86_64-linux";
           username = "eclipxia";
         };
+
+        # Virtual machine run by nixos-desktop.
+        nixos-vm = mkHost {
+          hostname = "nixos-vm";
+          system = "x86_64-linux";
+          username = "eclipxia";
+        };
       };
 
       # darwin-rebuild switch --flake .#macbook

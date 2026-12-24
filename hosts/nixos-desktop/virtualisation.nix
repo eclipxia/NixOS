@@ -3,6 +3,8 @@
   myConfig.virtualisation = {
     enable = true;
     vms = {
+      # NixOS, configured in hosts/nixos-vm; its hardware is in vm.nix there.
+      nixos-vm = import ../nixos-vm/vm.nix;
       # windows = {
       #   iso = "/home/eclipxia/Downloads/Win11.iso";
       #   os = "win11";
@@ -10,6 +12,11 @@
       #   memory = 8192; # MiB
       #   cpus = 8;
       #   disk = 128; # GiB
+      #   diskPath = "/mnt/data/vms/windows.qcow2";
+      #   interfaces = [
+      #     { type = "nat"; ip = "192.168.122.20/24"; }
+      #     { type = "segment"; name = "lab"; } # set its address inside Windows
+      #   ];
       # };
     };
   };
