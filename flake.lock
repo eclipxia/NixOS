@@ -348,11 +348,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798152667,
-        "narHash": "sha256-SZcQgkYtv5V31y6szwHZmygGm+nr525+H0GbaU/brFI=",
+        "lastModified": 1798156145,
+        "narHash": "sha256-IFcusfDMkhX0xhsmwh+ASs0QuCp2bi0VqOHzuC0RzTs=",
         "owner": "eclipxia",
         "repo": "virt-nix",
-        "rev": "c5c1d21a93159130f6e0901bde58d3b9608ef447",
+        "rev": "c431225a9b46a0a7112a5a77963686284e6fac35",
         "type": "github"
       },
       "original": {
