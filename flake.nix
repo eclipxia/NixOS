@@ -52,6 +52,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Declarative libvirt VMs.
+    virt-nix = {
+      url = "github:eclipxia/virt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Parallel tmux windows with git worktrees; nixpkgs does not package it.
     workmux = {
       url = "github:raine/workmux";

@@ -2,16 +2,21 @@
 # afterwards it is updated from inside like any other host:
 #   sudo nixos-rebuild switch --flake github:eclipxia/NixOS#nixos-vm
 # Laid out like any host, so the myConfig.* options work here too.
-{ modulesPath, username, ... }:
+{
+  inputs,
+  modulesPath,
+  username,
+  ...
+}:
 {
   imports = [
     # The disk layout and boot loader of the image the VM starts from.
     "${modulesPath}/virtualisation/disk-image.nix"
     "${modulesPath}/profiles/qemu-guest.nix"
-    ../../modules/virtualisation/guest.nix
+    inputs.virt-nix.nixosModules.guest
   ];
 
-  myConfig.guest = { inherit (import ./vm.nix) interfaces; };
+  virt-nix.guest = { inherit (import ./vm.nix) interfaces; };
 
   nixpkgs.hostPlatform = "x86_64-linux";
 

@@ -1,5 +1,10 @@
 # NixOS-only settings shared by every Linux host.
-{ username, pkgs, ... }:
+{
+  inputs,
+  username,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ../cloud/linux.nix
@@ -8,7 +13,7 @@
     ../graphics
     ../gaming
     ../social
-    ../virtualisation
+    inputs.virt-nix.nixosModules.default
     ../security
     ../kernel
     ../apps/obs

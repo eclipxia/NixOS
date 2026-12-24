@@ -1,7 +1,9 @@
-# Virtual machines. See modules/virtualisation for every option.
+# Virtual machines. See https://github.com/eclipxia/virt-nix for every option.
+{ inputs, ... }:
 {
-  myConfig.virtualisation = {
+  virt-nix = {
     enable = true;
+    inherit (inputs.self) nixosConfigurations; # what `nixos = "name"` can name
     vms = {
       # NixOS, configured in hosts/nixos-vm; its hardware is in vm.nix there.
       nixos-vm = import ../nixos-vm/vm.nix;
