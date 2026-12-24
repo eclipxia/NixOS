@@ -251,8 +251,10 @@ in
                 description = ''
                   With a NixOS `iso`: install this flake host on the first start,
                   without any typing. The flake must be fetchable without
-                  credentials. Its host either uses disko, or mounts / and /boot
-                  by the labels nixos and ESP. Only a blank disk is installed to.
+                  credentials. Its host lays out /dev/sda with disko or
+                  disk-nix, or else mounts / and /boot by the labels nixos and
+                  ESP. disk-nix is built inside the installer, so give such a VM
+                  8192 MiB of memory. Only a blank disk is installed to.
                 '';
               };
               diskPath = mkOption {
