@@ -148,11 +148,9 @@
   ];
 
   programs.kdeconnect.enable = true;
-  programs.virt-manager.enable = true;
 
   services.tailscale.enable = true;
   services.hardware.openrgb.enable = true;
 
   virtualisation.docker.enable = true;
-  virtualisation.libvirtd.enable = true;
 }

@@ -8,6 +8,7 @@
     ../graphics
     ../gaming
     ../social
+    ../virtualisation
     ../security
     ../kernel
     ../apps/obs
