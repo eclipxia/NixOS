@@ -19,6 +19,8 @@
       # theme = "Bibata-Modern-Classic";
       size = 24;
     };
+    kitty.enable = false; # JetBrainsMono Nerd Font, Dracula colors on a black background
+    theme.monochrome.enable = false; # black and white dark GTK + Qt
     # extraPackages = with pkgs; [ wl-clipboard grim slurp ]; # replaces the default desktop utilities
     # portals.extraPortals = [ ]; # more xdg-desktop-portal backends
 

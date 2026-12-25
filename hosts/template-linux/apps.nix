@@ -28,6 +28,9 @@
         # Rider and CLion are marked insecure in nixpkgs right now (CVEs);
         # enabling them needs permitInsecure = true.
         permitInsecure = false;
+        # ideavimrc = ../../modules/apps/editors/jetbrains/ideavimrc; # linked at ~/.ideavimrc
+        # commonPlugins = [ ]; # replaces the free plugins every IDE gets
+        seedSettings = true; # theme and font, only where still unset
         intellij.enable = false; # Java, Kotlin
         rider.enable = false; # C# / .NET
         pycharm.enable = false;
@@ -69,13 +72,18 @@
     obs = {
       enable = false; # NixOS only
       virtualCamera = false;
+      browserDocks = false; # Twitch chat etc.; runs OBS under XWayland
+      # extraPlugins = [ pkgs.obs-studio-plugins.waveform ]; # needs { pkgs, ... }:
       # plugins.obs-backgroundremoval.enable = true; # list in modules/apps/obs
     };
 
     webBrowsers = {
       firefox.enable = false;
+      # firefox.extensions = { ublock-origin = "uBlock0@raymondhill.net"; }; # slug = id
       brave.enable = false;
+      # brave.extensions = [ "eimadpbcbfnmbkopoojfekhnkhdbieeh" ]; # Chrome Web Store ids
       chromium.enable = false;
+      # chromium.extensions = [ "ddkjiahejlhfcafbddmgiahcphecmpfh" ];
     };
   };
 }

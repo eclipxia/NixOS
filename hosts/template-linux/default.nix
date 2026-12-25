@@ -14,5 +14,7 @@
     ./desktop.nix
     ./apps.nix
     ./security.nix
+    ./cloud.nix
+    ./virtualisation.nix
   ];
 }

@@ -28,7 +28,9 @@ switched off, so it evaluates as-is and stays correct as the modules change.
 | `dev.nix` | Java JDKs (Gradle, Maven) and .NET SDKs for C# |
 | `desktop.nix` | window managers, audio, bluetooth, bar, printing, file managers |
 | `apps.nix` | Neovim (per language), browsers |
-| `security.nix` | firewall, AppArmor, logs, network monitoring |
+| `security.nix` | firewall, AppArmor, logs, network monitoring, agenix secrets |
+| `cloud.nix` | cloud drives through rclone |
+| `virtualisation.nix` | virtual machines ([virt-nix](https://github.com/eclipxia/virt-nix)), Docker |
 
 5. `git add hosts/<name>` (flakes ignore untracked files), then
    `nixos-rebuild build --flake .#<name>` and, when happy,

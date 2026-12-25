@@ -1,6 +1,8 @@
 # Language runtimes and SDKs.
 {
   myConfig.dev = {
+    devenv.enable = false; # devenv + direnv; see devenv.sh
+    secretspec.enable = false; # secretspec.dev
     java = {
       versions = [ ]; # any of "8" "11" "17" "21" "25", also linked at /etc/jdks/<v>
       # default = "21"; # on PATH and JAVA_HOME; null = newest of versions

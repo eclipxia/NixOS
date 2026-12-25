@@ -4,6 +4,11 @@
     signal.enable = false;
     telegram.enable = false;
     vesktop.enable = false; # Discord with Vencord
+    # vesktop.plugins.BetterFolders.enable = true; # names in modules/social/vesktop-plugins.nix
+    # vesktop.appSettings.arRPC = true; # Rich Presence
+    # vesktop.themes.midnight.source = ./midnight.theme.css;
+    # vesktop.themeLinks = [ ]; # online theme URLs
+    # vesktop.quickCss = "body { font-size: 15px; }";
     equibop.enable = false; # Discord with Equicord
   };
 }

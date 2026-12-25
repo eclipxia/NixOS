@@ -58,5 +58,11 @@
         jails = { }; # passed to services.fail2ban.jails
       };
     };
+
+    secrets = {
+      enable = false; # agenix; encrypted files in ./secrets, see secrets/secrets.nix
+      # identityPaths = [ "/home/me/.ssh/id_ed25519" ]; # keys that decrypt at boot
+      files = { }; # e.g. { wifi.file = ../../secrets/wifi.age; owner = "root"; mode = "0400"; }
+    };
   };
 }
