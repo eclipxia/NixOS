@@ -113,6 +113,26 @@
         "type": "github"
       }
     },
+    "gradleTUI": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798227583,
+        "narHash": "sha256-0QoTZ795KlO2ufzHD1H8h0tp5afnQQ4C+RaGCOdcL+w=",
+        "ref": "refs/heads/master",
+        "rev": "9261e76552907d022bce7fa4e2c5682abc5f1fe7",
+        "revCount": 4,
+        "type": "git",
+        "url": "ssh://git@github.com/eclipxia/gradleTUI.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/eclipxia/gradleTUI.git"
+      }
+    },
     "kiwidesk-config": {
       "inputs": {
         "nixpkgs": [
@@ -346,6 +366,7 @@
         "disko": "disko",
         "displayctl": "displayctl",
         "fzg": "fzg",
+        "gradleTUI": "gradleTUI",
         "kiwidesk-config": "kiwidesk-config",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",

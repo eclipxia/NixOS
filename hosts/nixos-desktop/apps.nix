@@ -1,5 +1,5 @@
 # Applications: the repo's modules first, then what has none.
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 {
   myConfig.apps = {
     editors = {
@@ -138,6 +138,7 @@
     clang
     python3
     android-tools
+    inputs.gradleTUI.packages.${pkgs.stdenv.hostPlatform.system}.default # gradleTui
 
     # terminal
     btop

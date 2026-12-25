@@ -64,6 +64,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Private repo, so fetched over SSH.
+    gradleTUI = {
+      url = "git+ssh://git@github.com/eclipxia/gradleTUI.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Parallel tmux windows with git worktrees; nixpkgs does not package it.
     workmux = {
       url = "github:raine/workmux";
