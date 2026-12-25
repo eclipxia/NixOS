@@ -121,17 +121,7 @@ in
     bash.enable = lib.mkEnableOption "bash (with programmable completion)";
 
     zsh = {
-      enable = lib.mkEnableOption "zsh, shipping the zshrc kept in this repo";
-
-      zshrc = lib.mkOption {
-        type = lib.types.path;
-        default = ./zshrc;
-        description = ''
-          File installed as the system-wide interactive zsh config (/etc/zshrc,
-          so it applies to every user and a ~/.zshrc still runs after it).
-          The default is modules/shell/zshrc.
-        '';
-      };
+      enable = lib.mkEnableOption "zsh, with the config from modules/shell/zshrc.nix";
 
       fzg = {
         enable = lib.mkEnableOption ''
@@ -240,7 +230,9 @@ in
         systemPackages = [
           pkgs.tmux
         ]
-        ++ lib.optional cfg.tmux.workmux.enable inputs.workmux.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        ++
+          lib.optional cfg.tmux.workmux.enable
+            inputs.workmux.packages.${pkgs.stdenv.hostPlatform.system}.default;
         etc."tmux.conf".source = cfg.tmux.config;
       };
     })
@@ -258,16 +250,14 @@ in
         interactiveShellInit = ''
           # completions of everything installed system-wide
           fpath=(/run/current-system/sw/share/zsh/site-functions $fpath)
-          ${lib.optionalString cfg.zsh.tools.enable ''
-            # where the zshrc finds its plugins
-            NIX_FZF_TAB=${fzfTab}/share/fzf-tab
-            NIX_FAST_SYNTAX_HIGHLIGHTING=${pkgs.zsh-fast-syntax-highlighting}/share/zsh/plugins/fast-syntax-highlighting
-            NIX_ZSH_AUTOSUGGESTIONS=${pkgs.zsh-autosuggestions}/share/zsh/plugins/zsh-autosuggestions
-          ''}
           ${lib.optionalString (cfg.zsh.starship.config != null) ''
             export STARSHIP_CONFIG=/etc/starship.toml
           ''}
-          ${builtins.readFile cfg.zsh.zshrc}
+          ${import ./zshrc.nix {
+            inherit lib pkgs fzfTab;
+            tools = cfg.zsh.tools.enable;
+            fzg = fzg.enable;
+          }}
         '';
       };
     })

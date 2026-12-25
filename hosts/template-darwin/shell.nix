@@ -14,8 +14,7 @@
       workmux.enable = false; # worktree windows + agent dashboard (flake input)
     };
     zsh = {
-      enable = false; # ships modules/shell/zshrc as /etc/zshrc
-      # zshrc = ../../modules/shell/zshrc; # file installed as /etc/zshrc
+      enable = false; # modules/shell/zshrc.nix as /etc/zshrc
       # starship.config = null; # skip the shipped modules/shell/starship.toml
       fzg = {
         enable = false; # fzg, fzp, fzsp project pickers

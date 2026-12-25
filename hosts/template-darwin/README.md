@@ -20,7 +20,7 @@ desktops, gaming, kernel, security) are left out.
 
 | File | What it sets |
 |---|---|
-| `shell.nix` | login shell, zsh (ships `modules/shell/zshrc`), tmux |
+| `shell.nix` | login shell, zsh (ships `modules/shell/zshrc.nix`), tmux |
 | `dev.nix` | Java JDKs (Gradle, Maven) and .NET SDKs for C# |
 | `apps.nix` | Neovim (per language), JetBrains, LLM CLIs, office apps |
 
