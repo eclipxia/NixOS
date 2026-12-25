@@ -50,6 +50,22 @@ reboot
 3. Copy your wallpaper to `~/Pictures/image.png`.
 4. Commit `hardware-configuration.nix` and the other edits in `~/git/NixOS`.
 
+## Virtual machines
+
+`virtualisation.nix` declares them with
+[virt-nix](https://github.com/eclipxia/virt-nix), which documents every option. A
+rebuild creates the missing ones, powered off; start them from virt-manager.
+
+`nixos-vm` is configured in [../nixos-vm](../nixos-vm): `vm.nix` is its virtual
+hardware, `default.nix` the system inside. Log in on its console as `eclipxia`
+with the password `nixos` and run `passwd`; SSH (`ssh eclipxia@192.168.122.10`)
+takes keys only. Its disk is made once, so later changes to the system are
+applied from inside it, after pushing them:
+
+```sh
+sudo nixos-rebuild switch --flake github:eclipxia/NixOS#nixos-vm
+```
+
 ## Rebuild
 
 ```sh
