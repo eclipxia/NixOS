@@ -10,7 +10,6 @@
 }:
 let
   cfg = config.myConfig.shell;
-  fzg = cfg.zsh.fzg;
 
   # macOS zsh loads modules as .bundle, but nixpkgs builds fzf-tab's as .so.
   fzfTab =
@@ -27,35 +26,6 @@ let
   parseAlias = builtins.match "([A-Za-z0-9_.:+-]+)=(.+)";
   badAliases = lib.filter (entry: parseAlias entry == null) cfg.aliases;
 
-  # "~/x" -> "$HOME/x"; the login environment expands $HOME when it is read.
-  expandHome =
-    path:
-    if lib.hasPrefix "~/" path then
-      "$HOME/${lib.removePrefix "~/" path}"
-    else if path == "~" then
-      "$HOME"
-    else
-      path;
-
-  # tmux-dev: nvim + claude + a spare shell in one tmux session per project.
-  tmuxDev = pkgs.writeShellScriptBin "tmux-dev" ''
-    export PATH=${
-      lib.makeBinPath (
-        with pkgs;
-        [
-          tmux
-          fzf
-          git
-          findutils
-          gnugrep
-          gnused
-          gawk
-          coreutils
-        ]
-      )
-    }:$PATH
-    ${lib.removePrefix "#!/usr/bin/env bash\n" (builtins.readFile ./tmux-dev)}
-  '';
 in
 {
   options.myConfig.shell = {
@@ -122,40 +92,6 @@ in
 
     zsh = {
       enable = lib.mkEnableOption "zsh, with the config from modules/shell/zshrc.nix";
-
-      fzg = {
-        enable = lib.mkEnableOption ''
-          the project pickers from modules/shell/project-fzf.sh: `fzg` (pick a
-          git repo, then a branch, and open its worktree in tmux), `fzp` (pick a
-          project directory) and `fzsp` (pick a school project). Always installs
-          `tmux-dev` (nvim, claude and a spare shell in one tmux session) and tmux
-        '';
-
-        searchPaths = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [
-            "~/git"
-            "~/Documents"
-          ];
-          example = [
-            "~/git"
-            "~/work"
-          ];
-          description = "Directories `fzg` searches (recursively) for git repositories. `~/` is the home directory.";
-        };
-
-        projectsDir = lib.mkOption {
-          type = lib.types.str;
-          default = "~/git";
-          description = "Directory whose subdirectories `fzp` lists.";
-        };
-
-        schoolDir = lib.mkOption {
-          type = lib.types.str;
-          default = "~/Documents/school";
-          description = "Directory whose subdirectories `fzsp` lists.";
-        };
-      };
 
       starship.config = lib.mkOption {
         type = lib.types.nullOr lib.types.path;
@@ -256,7 +192,6 @@ in
           ${import ./zshrc.nix {
             inherit lib pkgs fzfTab;
             tools = cfg.zsh.tools.enable;
-            fzg = fzg.enable;
           }}
         '';
       };
@@ -264,31 +199,6 @@ in
 
     (lib.mkIf (cfg.zsh.enable && cfg.zsh.starship.config != null) {
       environment.etc."starship.toml".source = cfg.zsh.starship.config;
-    })
-
-    (lib.mkIf fzg.enable {
-      assertions = [
-        {
-          assertion = cfg.zsh.enable;
-          message = "myConfig.shell.zsh.fzg needs myConfig.shell.zsh.enable (the pickers are zsh functions).";
-        }
-      ];
-
-      # tmux-dev always comes with fzg: fzg opens each worktree through it.
-      environment = {
-        systemPackages = [
-          pkgs.fzf
-          pkgs.tmux
-          tmuxDev
-        ];
-        # Read by project-fzf.sh and tmux-dev, in zsh and in their own processes.
-        variables = {
-          FZG_PATHS = lib.concatMapStringsSep ":" expandHome fzg.searchPaths;
-          FZP_ROOT = expandHome fzg.projectsDir;
-          FZSP_ROOT = expandHome fzg.schoolDir;
-          NIX_PROJECT_FZF = "${./project-fzf.sh}";
-        };
-      };
     })
 
     (lib.mkIf (cfg.zsh.enable && cfg.zsh.tools.enable) {

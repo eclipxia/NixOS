@@ -1,7 +1,15 @@
 # nix-darwin-only settings shared by every Mac host.
-{ username, pkgs, ... }:
 {
-  imports = [ ../cloud/darwin.nix ];
+  inputs,
+  username,
+  pkgs,
+  ...
+}:
+{
+  imports = [
+    ../cloud/darwin.nix
+    inputs.fzg.darwinModules.default
+  ];
 
   system.primaryUser = username;
   users.users.${username} = {

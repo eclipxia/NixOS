@@ -14,6 +14,7 @@
     ../gaming
     ../social
     inputs.virt-nix.nixosModules.default
+    inputs.fzg.nixosModules.default
     ../security
     ../kernel
     ../apps/obs

@@ -16,13 +16,15 @@
     zsh = {
       enable = false; # modules/shell/zshrc.nix as /etc/zshrc
       # starship.config = null; # skip the shipped modules/shell/starship.toml
-      fzg = {
-        enable = false; # fzg, fzp, fzsp project pickers
-        # searchPaths = [ "~/git" "~/Documents" ]; # where fzg looks for repos
-        # projectsDir = "~/git"; # fzp
-        # schoolDir = "~/Documents/school"; # fzsp
-      };
       tools.enable = false; # fzf, starship, zoxide, eza, zsh plugins
     };
+  };
+
+  # fzg, fzp, fzsp project pickers and tmux-dev (flake input)
+  programs.fzg = {
+    enable = false;
+    # searchPaths = [ "~/git" "~/Documents" ]; # where fzg looks for repos
+    # projectsDir = "~/git"; # fzp
+    # schoolDir = "~/Documents/school"; # fzsp
   };
 }

@@ -58,6 +58,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # fzg/fzp/fzsp project pickers and tmux-dev.
+    fzg = {
+      url = "github:eclipxia/fzg";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Parallel tmux windows with git worktrees; nixpkgs does not package it.
     workmux = {
       url = "github:raine/workmux";

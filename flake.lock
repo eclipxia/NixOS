@@ -93,6 +93,26 @@
         "url": "https://git.lix.systems/lix-project/flake-compat.git"
       }
     },
+    "fzg": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798225650,
+        "narHash": "sha256-Cv8DxCCo6XMmTHZhB/2L4ZRulYiKKQkdBrs0A+pbYUE=",
+        "owner": "eclipxia",
+        "repo": "fzg",
+        "rev": "6373ead76265f45f9c8651d64a577229dbd5b676",
+        "type": "github"
+      },
+      "original": {
+        "owner": "eclipxia",
+        "repo": "fzg",
+        "type": "github"
+      }
+    },
     "kiwidesk-config": {
       "inputs": {
         "nixpkgs": [
@@ -325,6 +345,7 @@
         "agenix": "agenix",
         "disko": "disko",
         "displayctl": "displayctl",
+        "fzg": "fzg",
         "kiwidesk-config": "kiwidesk-config",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",

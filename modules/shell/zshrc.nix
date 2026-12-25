@@ -2,9 +2,8 @@
 {
   lib,
   pkgs,
-  # myConfig.shell.zsh.tools.enable and .fzg.enable
+  # myConfig.shell.zsh.tools.enable
   tools,
-  fzg,
   # built in ./default.nix, which patches it for macOS
   fzfTab,
 }:
@@ -62,7 +61,6 @@ lib.concatStrings [
     # nix-shell, nix develop and nix shell start zsh instead of bash
     eval "$(${lib.getExe pkgs.nix-your-shell} zsh)"
   '')
-  (lib.optionalString fzg "source ${./project-fzf.sh}\n")
   ''
     export MANPAGER='nvim +Man!'
   ''
