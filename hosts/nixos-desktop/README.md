@@ -52,6 +52,7 @@ reboot
 
 ## Virtual machines
 
+They are turned off; set `virt-nix.enable = true` to get them back.
 `virtualisation.nix` declares them with
 [virt-nix](https://github.com/eclipxia/virt-nix), which documents every option. A
 rebuild creates the missing ones, powered off; start them from virt-manager.

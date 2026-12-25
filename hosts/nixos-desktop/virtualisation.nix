@@ -2,7 +2,7 @@
 { inputs, ... }:
 {
   virt-nix = {
-    enable = true;
+    enable = false; # no libvirt, QEMU or virt-manager; VMs below are not created
     inherit (inputs.self) nixosConfigurations; # what `nixos = "name"` can name
     vms = {
       # NixOS, configured in hosts/nixos-vm; its hardware is in vm.nix there.
