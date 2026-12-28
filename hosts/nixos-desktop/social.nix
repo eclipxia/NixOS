@@ -29,6 +29,7 @@
         ShowConnections.enable = true;
         ShowHiddenChannels.enable = true;
         ShowHiddenThings.enable = true;
+        VolumeBooster.enable = true;
       };
       # plugins.Experiments.enable = false;
       # Off: that plugin is for Discord Web and dials a standalone arRPC on :1337 ("Failed to connect to arRPC").
