@@ -206,11 +206,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798479982,
-        "narHash": "sha256-Qf4fDbyMRtv9ZeqVO60m5ytaUfXogE0yL/wiOn4dKSI=",
+        "lastModified": 1798488444,
+        "narHash": "sha256-OF4oteSC0ordxdfMESAJsVpM5S6SGGotrz+iAP5fQbc=",
         "owner": "eclipxia",
         "repo": "niri-config",
-        "rev": "8778a342829f7b10c6350cd2d00f50fef9553531",
+        "rev": "1fe34792b7bfc8ccc663b87aa675f27f31c85b79",
         "type": "github"
       },
       "original": {

@@ -112,6 +112,15 @@
     };
   };
 
+  # Links from other programs open in Chromium.
+  xdg.mime.defaultApplications = {
+    "text/html" = "chromium-browser.desktop";
+    "x-scheme-handler/http" = "chromium-browser.desktop";
+    "x-scheme-handler/https" = "chromium-browser.desktop";
+    "x-scheme-handler/about" = "chromium-browser.desktop";
+    "x-scheme-handler/unknown" = "chromium-browser.desktop";
+  };
+
   # These need the system profile for their polkit actions.
   environment.systemPackages = with pkgs; [
     gparted
@@ -129,7 +138,6 @@
     mpv
     vlc
     qbittorrent
-    qutebrowser
     pavucontrol
 
     # Proton, 2FA, network

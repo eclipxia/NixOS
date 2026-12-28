@@ -62,7 +62,6 @@
   environment.systemPackages = with pkgs; [
     mpv
     qbittorrent
-    qutebrowser
 
     proton-vpn
     bruno
