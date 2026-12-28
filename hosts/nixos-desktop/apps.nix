@@ -78,6 +78,7 @@
     obs = {
       enable = true; # NixOS only
       virtualCamera = true;
+      initialConfig = ./obs; # profile, scenes and docks; copied on first launch
       browserDocks = true; # Twitch chat etc.; runs OBS under XWayland
       plugins = {
         obs-pipewire-audio-capture.enable = true; # per-app audio (list in modules/apps/obs)

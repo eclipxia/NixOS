@@ -2,6 +2,11 @@
 # modules/nixos; nixpkgs has no macOS build).
 #   myConfig.apps.obs.enable = true;
 #   myConfig.apps.obs.plugins.obs-backgroundremoval.enable = true;
+#   myConfig.apps.obs.initialConfig = ./obs; # a copy of ~/.config/obs-studio
+#
+# OBS rewrites its settings, so initialConfig is copied into place on first
+# launch instead of being linked from the store. An existing config is never
+# touched: to apply it over one, move ~/.config/obs-studio away and start OBS.
 {
   config,
   lib,
@@ -29,6 +34,41 @@ let
     wlrobs = "Screen capture for wlroots compositors such as sway and Hyprland";
   };
 
+  # Without CUDA support nixpkgs' OBS cannot find the NVIDIA driver libraries, so
+  # the NVENC encoders are missing. Turning it on rebuilds OBS from source.
+  obs =
+    if config.myConfig.graphics.nvidia.enable then
+      pkgs.obs-studio.override { cudaSupport = true; }
+    else
+      pkgs.obs-studio;
+
+  # "@HOME@" in a profile stands for the user's home directory.
+  seed = pkgs.writeShellScript "obs-seed" ''
+    export PATH=${
+      lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.gnused
+      ]
+    }
+    dir="''${XDG_CONFIG_HOME:-$HOME/.config}/obs-studio"
+    if [ ! -e "$dir/basic" ]; then
+      mkdir -p "$dir"
+      cp -r --no-preserve=mode ${cfg.initialConfig}/. "$dir"
+      sed -i "s|@HOME@|$HOME|g" "$dir"/basic/profiles/*/basic.ini
+    fi
+  '';
+
+  wrapperArgs =
+    lib.optionals cfg.browserDocks [
+      "--set"
+      "QT_QPA_PLATFORM"
+      "xcb"
+    ]
+    ++ lib.optionals (cfg.initialConfig != null) [
+      "--run"
+      "${seed}"
+    ];
+
   enabled = lib.filter (name: cfg.plugins.${name}.enable) (lib.attrNames plugins);
 in
 {
@@ -47,6 +87,12 @@ in
       enable = lib.mkEnableOption description;
     }) plugins;
 
+    initialConfig = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Profiles, scenes and settings for a machine that has no OBS config yet.";
+    };
+
     extraPlugins = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = [ ];
@@ -59,16 +105,16 @@ in
     programs.obs-studio = {
       enable = true;
       package =
-        if cfg.browserDocks then
-          pkgs.symlinkJoin {
-            name = "obs-studio-xcb-${pkgs.obs-studio.version}";
-            paths = [ pkgs.obs-studio ];
-            nativeBuildInputs = [ pkgs.makeWrapper ];
-            postBuild = "wrapProgram $out/bin/obs --set QT_QPA_PLATFORM xcb";
-            inherit (pkgs.obs-studio) meta version;
-          }
+        if wrapperArgs == [ ] then
+          obs
         else
-          pkgs.obs-studio;
+          pkgs.symlinkJoin {
+            name = "obs-studio-wrapped-${obs.version}";
+            paths = [ obs ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = "wrapProgram $out/bin/obs ${lib.escapeShellArgs wrapperArgs}";
+            inherit (obs) meta version;
+          };
       enableVirtualCamera = cfg.virtualCamera;
       plugins = map (name: pkgs.obs-studio-plugins.${name}) enabled ++ cfg.extraPlugins;
     };
