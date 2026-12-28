@@ -5,7 +5,6 @@
     ./disko.nix
     ./drives.nix
     ./system.nix
-    ./kernel.nix
     ./graphics.nix
     ./gaming.nix
     ./shell.nix

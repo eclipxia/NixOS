@@ -11,7 +11,6 @@
           csharp.enable = true;
           java.enable = true;
           sql.enable = true;
-          # sql.dialect = "tsql"; # tsql | postgres | mysql | sqlite | ansi
           python.enable = true;
           c.enable = true;
           rust.enable = true;
@@ -19,51 +18,23 @@
         };
       };
 
-      vscode = {
-        enable = false;
-        # flavor = "vscodium"; # vscode | vscodium
-        # extensions = with pkgs.vscode-extensions; [ ];
-      };
-
       # Every IDE gets the free plugins in modules/apps/editors/jetbrains/plugins.nix
       # (IdeaVim, Dracula, ...); an IDE also takes extra plugins = [ <derivations> ];
       jetbrains = {
-        # Rider and CLion are marked insecure in nixpkgs right now (CVEs);
-        # enabling them needs permitInsecure = true.
-        permitInsecure = false;
         ideavimrc = ../../modules/apps/editors/jetbrains/ideavimrc; # linked at ~/.ideavimrc
         intellij.enable = true; # Java, Kotlin
-        rider.enable = false; # C# / .NET
-        pycharm.enable = false;
-        webstorm.enable = false;
-        clion.enable = false;
-        rustrover.enable = false;
-        goland.enable = false;
-        phpstorm.enable = false;
-        rubymine.enable = false;
-        datagrip.enable = false;
-        dataspell.enable = false;
-        aqua.enable = false;
-        mps.enable = false;
       };
     };
 
     llm = {
       claude-code.enable = true;
-      claude-desktop.enable = false; # x86_64 Linux only
       codex.enable = true;
-      chatgpt.enable = false; # desktop app with Codex
       opencode.enable = true;
-      opencode-desktop.enable = false;
     };
 
     office = {
-      libreoffice.enable = false;
       onlyoffice.enable = true;
       obsidian.enable = true;
-      thunderbird.enable = false;
-      okular.enable = false;
-      xournalpp.enable = false;
       microsoftFonts.enable = true;
     };
 
@@ -72,7 +43,6 @@
 
     davinci-resolve = {
       enable = true; # NixOS only
-      # studio = true; # paid version
     };
 
     obs = {
