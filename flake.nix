@@ -12,32 +12,24 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Plugins that nixpkgs does not package; pinned in flake.lock.
-    plugin-html-css = {
-      url = "github:Jezda1337/nvim-html-css";
-      flake = false;
-    };
-    plugin-mdkite = {
-      url = "github:selimacerbas/mdkite.nvim";
-      flake = false;
-    };
-    plugin-kitehost = {
-      url = "github:selimacerbas/kitehost.nvim";
-      flake = false;
-    };
-    plugin-sqlserver = {
-      url = "github:NicholasMata/sqlserver.nvim";
-      flake = false;
-    };
-    plugin-table-nvim = {
-      url = "github:SCJangra/table-nvim";
-      flake = false;
-    };
-
     # Private repo, so fetched over SSH.
     displayctl = {
       url = "git+ssh://git@github.com/hermetic-foundation/displayctl.git";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # The Neovim config, as nvf modules and a package.
+    neovim-config = {
+      url = "github:eclipxia/neovim-config";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nvf.follows = "nvf";
+    };
+
+    # The niri config, its NixOS module and a package.
+    niri-config = {
+      url = "github:eclipxia/niri-config";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.quickshell-config.follows = "quickshell-config";
     };
 
     # Provides the qs-bar package and module.

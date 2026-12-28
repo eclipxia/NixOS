@@ -2,7 +2,7 @@
 {
   myConfig.desktops = {
     hyprland.enable = false;
-    niri.enable = true; # ships wayland/niri/config.kdl
+    niri.enable = true; # ships the niri-config flake's config.kdl
     # niri.configFile = null; # niri's built-in default instead
     niri.wallpaper = "/home/eclipxia/Pictures/image.png"; # or "/home/me/Pictures/x.png", null = none
     sway.enable = false;

@@ -168,6 +168,57 @@
         "type": "github"
       }
     },
+    "neovim-config": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nvf": [
+          "nvf"
+        ],
+        "plugin-html-css": "plugin-html-css",
+        "plugin-kitehost": "plugin-kitehost",
+        "plugin-mdkite": "plugin-mdkite",
+        "plugin-sqlserver": "plugin-sqlserver",
+        "plugin-table-nvim": "plugin-table-nvim"
+      },
+      "locked": {
+        "lastModified": 1798479982,
+        "narHash": "sha256-1B7fvFgrI9D9pHr6xGccQGAFCDTrtaNhzgEEv0PGef8=",
+        "owner": "eclipxia",
+        "repo": "neovim-config",
+        "rev": "16cba015f69b949c25d91900624b5c9d08703370",
+        "type": "github"
+      },
+      "original": {
+        "owner": "eclipxia",
+        "repo": "neovim-config",
+        "type": "github"
+      }
+    },
+    "niri-config": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "quickshell-config": [
+          "quickshell-config"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798479982,
+        "narHash": "sha256-Qf4fDbyMRtv9ZeqVO60m5ytaUfXogE0yL/wiOn4dKSI=",
+        "owner": "eclipxia",
+        "repo": "niri-config",
+        "rev": "8778a342829f7b10c6350cd2d00f50fef9553531",
+        "type": "github"
+      },
+      "original": {
+        "owner": "eclipxia",
+        "repo": "niri-config",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -368,16 +419,13 @@
         "fzg": "fzg",
         "gradleTUI": "gradleTUI",
         "kiwidesk-config": "kiwidesk-config",
+        "neovim-config": "neovim-config",
+        "niri-config": "niri-config",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable",
         "nvf": "nvf",
-        "plugin-html-css": "plugin-html-css",
-        "plugin-kitehost": "plugin-kitehost",
-        "plugin-mdkite": "plugin-mdkite",
-        "plugin-sqlserver": "plugin-sqlserver",
-        "plugin-table-nvim": "plugin-table-nvim",
         "quickshell-config": "quickshell-config",
         "virt-nix": "virt-nix",
         "workmux": "workmux"
