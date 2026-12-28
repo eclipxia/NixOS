@@ -27,10 +27,11 @@ switched off, so it evaluates as-is and stays correct as the modules change.
 | `shell.nix` | login shell, bash, zsh (ships `modules/shell/zshrc.nix`) |
 | `dev.nix` | Java JDKs (Gradle, Maven) and .NET SDKs for C# |
 | `desktop.nix` | window managers, audio, bluetooth, bar, printing, file managers |
-| `apps.nix` | Neovim (per language), browsers |
+| `apps.nix` | Neovim (per language), browsers, user packages |
+| `services.nix` | Tailscale, SSH server, Docker, KDE Connect, OpenRGB, your own systemd services |
 | `security.nix` | firewall, AppArmor, logs, network monitoring, agenix secrets |
 | `cloud.nix` | cloud drives through rclone |
-| `virtualisation.nix` | virtual machines ([virt-nix](https://github.com/eclipxia/virt-nix)), Docker |
+| `virtualisation.nix` | virtual machines ([virt-nix](https://github.com/eclipxia/virt-nix)) |
 
 5. `git add hosts/<name>` (flakes ignore untracked files), then
    `nixos-rebuild build --flake .#<name>` and, when happy,

@@ -4,13 +4,11 @@
   imports = [
     inputs.kiwidesk-config.darwinModules.default
     ./apps.nix
+    ./services.nix
     ./shell.nix
     ./dev.nix
     ./homebrew.nix
   ];
-
-  # Remote Login (sshd), so the desktop can run `rebuild-mac` over Tailscale.
-  services.openssh.enable = true;
 
   # Keep running with the lid closed, so ssh keeps working. A closed MacBook in
   # a bag stays awake and warm; `sudo pmset -a disablesleep 0` undoes it.

@@ -22,7 +22,8 @@ desktops, gaming, kernel, security) are left out.
 |---|---|
 | `shell.nix` | login shell, zsh (ships `modules/shell/zshrc.nix`), tmux |
 | `dev.nix` | Java JDKs (Gradle, Maven) and .NET SDKs for C# |
-| `apps.nix` | Neovim (per language), JetBrains, LLM CLIs, office apps |
+| `apps.nix` | Neovim (per language), JetBrains, LLM CLIs, office apps, user packages |
+| `services.nix` | Tailscale, SSH server |
 
 4. `git add hosts/<name>` (flakes ignore untracked files), then
    `darwin-rebuild build --flake .#<name>` and, when happy,

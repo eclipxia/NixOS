@@ -58,14 +58,17 @@
     };
   };
 
+  # GUI apps: nix-darwin links only system packages into /Applications.
   environment.systemPackages = with pkgs; [
     mpv
     qbittorrent
     qutebrowser
 
     proton-vpn
-
     bruno
+  ];
+
+  myConfig.user.packages = with pkgs; [
     gh
     lazygit
     delta
@@ -81,6 +84,4 @@
     fd
     rclone
   ];
-
-  services.tailscale.enable = true;
 }

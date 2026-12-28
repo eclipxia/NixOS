@@ -86,4 +86,6 @@
       # chromium.extensions = [ "ddkjiahejlhfcafbddmgiahcphecmpfh" ];
     };
   };
+
+  # myConfig.user.packages = [ pkgs.ripgrep ]; # needs `{ pkgs, ... }:` at the top
 }

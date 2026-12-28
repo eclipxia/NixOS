@@ -13,6 +13,7 @@
     ./social.nix
     ./desktop.nix
     ./apps.nix
+    ./services.nix
     ./security.nix
     ./cloud.nix
     ./virtualisation.nix

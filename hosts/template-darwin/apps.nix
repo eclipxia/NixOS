@@ -64,5 +64,7 @@
     };
   };
 
-  # environment.systemPackages = with pkgs; [ ]; # needs `{ pkgs, ... }:` at the top
+  # Both need `{ pkgs, ... }:` at the top. GUI apps go in the first.
+  # environment.systemPackages = with pkgs; [ ];
+  # myConfig.user.packages = with pkgs; [ ];
 }

@@ -8,6 +8,8 @@
 {
   imports = [
     ../cloud/linux.nix
+    ../services/linux.nix
+    ../services/custom.nix
     ../boot
     ../desktops
     ../graphics

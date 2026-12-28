@@ -112,14 +112,19 @@
     };
   };
 
+  # These need the system profile for their polkit actions.
   environment.systemPackages = with pkgs; [
+    gparted
+    showmethekey # keystrokes in a window for streams (Wayland); needs polkit to read the keyboard
+  ];
+
+  myConfig.user.packages = with pkgs; [
     # desktop
     mpv
     vlc
     qbittorrent
     qutebrowser
     pavucontrol
-    gparted
 
     # Proton, 2FA, network
     proton-vpn
@@ -145,13 +150,5 @@
     ripgrep
     fd
     rclone
-    showmethekey # keystrokes in a window for streams (Wayland); needs polkit to read the keyboard
   ];
-
-  programs.kdeconnect.enable = true;
-
-  services.tailscale.enable = true;
-  services.hardware.openrgb.enable = true;
-
-  virtualisation.docker.enable = true;
 }

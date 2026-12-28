@@ -1,4 +1,4 @@
-# Virtual machines (virt-nix) and containers.
+# Virtual machines (virt-nix).
 # Every VM option: https://github.com/eclipxia/virt-nix
 {
   config,
@@ -49,6 +49,4 @@
 
   # Lets your user manage the VMs without a password.
   users.users.${username}.extraGroups = lib.optional config.virt-nix.enable "libvirtd";
-
-  virtualisation.docker.enable = false;
 }

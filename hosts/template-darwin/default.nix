@@ -6,5 +6,6 @@
     ./shell.nix
     ./dev.nix
     ./apps.nix
+    ./services.nix
   ];
 }
