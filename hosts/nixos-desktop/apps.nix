@@ -70,6 +70,11 @@
     # photoshopLayout = false; keeps stock GIMP.
     gimp.enable = true;
 
+    davinci-resolve = {
+      enable = true; # NixOS only
+      # studio = true; # paid version
+    };
+
     obs = {
       enable = true; # NixOS only
       virtualCamera = true;

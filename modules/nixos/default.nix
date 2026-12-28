@@ -20,6 +20,7 @@
     ../security
     ../kernel
     ../apps/obs
+    ../apps/davinci-resolve
     ../apps/webBrowsers/firefox
   ];
 
