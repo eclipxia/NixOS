@@ -1,5 +1,10 @@
 # Applications: the repo's modules first, then what has none.
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   myConfig.apps = {
     editors = {
@@ -98,7 +103,58 @@
     "x-scheme-handler/https" = "chromium-browser.desktop";
     "x-scheme-handler/about" = "chromium-browser.desktop";
     "x-scheme-handler/unknown" = "chromium-browser.desktop";
-  };
+  }
+  # Music files open in Tauon.
+  // lib.genAttrs [
+    "audio/mpeg"
+    "audio/mp3"
+    "audio/x-mp3"
+    "audio/flac"
+    "audio/x-flac"
+    "audio/ogg"
+    "audio/x-ogg"
+    "audio/x-vorbis+ogg"
+    "audio/x-opus+ogg"
+    "audio/wav"
+    "audio/x-wav"
+    "audio/m4a"
+    "audio/x-m4a"
+    "audio/mp4"
+    "audio/x-ape"
+    "audio/ape"
+    "audio/tta"
+    "audio/x-tta"
+  ] (_: "tauonmb.desktop")
+  # Images open in Loupe.
+  // lib.genAttrs [
+    "image/apng"
+    "image/avif"
+    "image/bmp"
+    "image/gif"
+    "image/heic"
+    "image/jp2"
+    "image/jpeg"
+    "image/jxl"
+    "image/png"
+    "image/qoi"
+    "image/svg+xml"
+    "image/svg+xml-compressed"
+    "image/tiff"
+    "image/vnd.microsoft.icon"
+    "image/webp"
+    "image/x-dds"
+    "image/x-exr"
+    "image/x-jp2-codestream"
+    "image/x-portable-anymap"
+    "image/x-portable-bitmap"
+    "image/x-portable-graymap"
+    "image/x-portable-pixmap"
+    "image/x-qoi"
+    "image/x-tga"
+    "image/x-win-bitmap"
+    "image/x-xbitmap"
+    "image/x-xpixmap"
+  ] (_: "org.gnome.Loupe.desktop");
 
   # These need the system profile for their polkit actions.
   environment.systemPackages = with pkgs; [
@@ -116,7 +172,11 @@
     # desktop
     mpv
     vlc
+    # nixpkgs' metadata check looks for "tauon" and fails the build
+    (tauon.overrideAttrs { dontCheckPythonMetadata = true; }) # music, local files
     qbittorrent
+    loupe # image viewer
+    digikam # photo library
     pavucontrol
 
     # Proton, 2FA, network
