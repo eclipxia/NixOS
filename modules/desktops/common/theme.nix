@@ -1,4 +1,4 @@
-# Black and white, dark mode, for GTK (3 and 4, libadwaita included) and Qt.
+# Dark grey and white, dark mode, for GTK (3 and 4, libadwaita included) and Qt.
 # There is no home-manager, so the GTK css and the qt5ct/qt6ct config are
 # linked into the user's ~/.config at boot with tmpfiles (users can still
 # replace them); the dark preference goes in the system dconf profile.
@@ -15,11 +15,11 @@ let
 
   # Greys only: the accent is the same light grey rofi uses for its selection.
   c = {
-    bg = "#000000";
+    bg = "#1e1e1e";
     fg = "#ffffff";
-    raised = "#0d0d0d"; # cards, alternate rows
-    button = "#1a1a1a";
-    border = "#3a3a3a";
+    raised = "#272727"; # cards, alternate rows
+    button = "#303030";
+    border = "#484848";
     dim = "#8a8a8a";
     accent = "#b3b3b3";
     onAccent = "#000000";
@@ -119,10 +119,10 @@ let
       map argb [
         text
         c.button
+        "#4a4a4a"
         "#3a3a3a"
+        "#141414"
         "#2a2a2a"
-        c.bg
-        "#1f1f1f"
         text
         c.fg
         text
@@ -142,9 +142,24 @@ let
     );
   qtColors = pkgs.writeText "monochrome.conf" ''
     [ColorScheme]
-    active_colors=${palette { text = c.fg; highlightText = c.onAccent; }}
-    inactive_colors=${palette { text = c.fg; highlightText = c.onAccent; }}
-    disabled_colors=${palette { text = c.dim; highlightText = c.dim; }}
+    active_colors=${
+      palette {
+        text = c.fg;
+        highlightText = c.onAccent;
+      }
+    }
+    inactive_colors=${
+      palette {
+        text = c.fg;
+        highlightText = c.onAccent;
+      }
+    }
+    disabled_colors=${
+      palette {
+        text = c.dim;
+        highlightText = c.dim;
+      }
+    }
   '';
   qtctConf = pkgs.writeText "qtct.conf" ''
     [Appearance]
@@ -224,7 +239,7 @@ let
 in
 {
   options.myConfig.desktops.theme.monochrome.enable = lib.mkEnableOption ''
-    a black and white dark theme for GTK 3/4 (libadwaita too) and Qt (through
+    a dark grey and white theme for GTK 3/4 (libadwaita too) and Qt (through
     qt5ct/qt6ct, Fusion style), with dark mode preferred everywhere
   '';
 
