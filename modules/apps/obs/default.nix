@@ -34,13 +34,7 @@ let
     wlrobs = "Screen capture for wlroots compositors such as sway and Hyprland";
   };
 
-  # Without CUDA support nixpkgs' OBS cannot find the NVIDIA driver libraries, so
-  # the NVENC encoders are missing. Turning it on rebuilds OBS from source.
-  obs =
-    if config.myConfig.graphics.nvidia.enable then
-      pkgs.obs-studio.override { cudaSupport = true; }
-    else
-      pkgs.obs-studio;
+  obs = pkgs.obs-studio;
 
   # "@HOME@" in a profile stands for the user's home directory.
   seed = pkgs.writeShellScript "obs-seed" ''
@@ -109,11 +103,11 @@ in
           obs
         else
           pkgs.symlinkJoin {
-            name = "obs-studio-wrapped-${obs.version}";
+            pname = "obs-studio-wrapped";
             paths = [ obs ];
             nativeBuildInputs = [ pkgs.makeWrapper ];
             postBuild = "wrapProgram $out/bin/obs ${lib.escapeShellArgs wrapperArgs}";
-            inherit (obs) meta version;
+            inherit (obs) meta version passthru;
           };
       enableVirtualCamera = cfg.virtualCamera;
       plugins = map (name: pkgs.obs-studio-plugins.${name}) enabled ++ cfg.extraPlugins;
