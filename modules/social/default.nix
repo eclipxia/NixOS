@@ -12,7 +12,39 @@ let
 
   pluginNames = import ./vesktop-plugins.nix;
 
-  # Only the plugins a host sets are touched; the rest stay as Vesktop has them.
+  # On or off unless a host says otherwise; unlisted plugins default to null.
+  pluginDefaults =
+    lib.genAttrs [
+      "AlwaysExpandRoles"
+      "BetterFolders"
+      "BetterGifPicker"
+      "BetterRoleContext"
+      "BetterRoleDot"
+      "BetterSearch"
+      "BetterSessions"
+      "BiggerStreamPreview"
+      "CallTimer"
+      "ClearURLs"
+      "CustomRPC"
+      "FakeNitro"
+      "GifPaste"
+      "ImplicitRelationships"
+      "MessageLogger"
+      "NoProfileThemes"
+      "PermissionFreeWill"
+      "PermissionsViewer"
+      "ShowConnections"
+      "ShowHiddenChannels"
+      "ShowHiddenThings"
+      "VolumeBooster"
+    ] (_: true)
+    // {
+      # Off: it is for Discord Web and dials a standalone arRPC on :1337
+      # ("Failed to connect to arRPC"). Vesktop has its own (appSettings.arRPC).
+      "WebRichPresence (arRPC)" = false;
+    };
+
+  # Only plugins that are not null are touched; the rest stay as Vesktop has them.
   pluginsSet = lib.filterAttrs (_: plugin: plugin.enable != null) vcfg.plugins;
   themesOn = lib.filterAttrs (_: theme: theme.enable) vcfg.themes;
 
@@ -89,7 +121,7 @@ in
       plugins = lib.genAttrs pluginNames (name: {
         enable = lib.mkOption {
           type = lib.types.nullOr lib.types.bool;
-          default = null;
+          default = pluginDefaults.${name} or null;
           description = "Turn the Vencord plugin ${name} on or off. null leaves it as it is in Vesktop.";
         };
       });
