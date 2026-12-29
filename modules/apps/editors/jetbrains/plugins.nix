@@ -57,4 +57,10 @@ in
     file = "429396/JetBrains-Discord-Integration-1.12.0.zip";
     hash = "sha256-xf3LLAZAyxPefiObX73BvSbbaabzBZPE+h9a9ybBEzw=";
   })
+  # 33482, direnv Everywhere: .envrc in run configs, builds, Gradle and terminal
+  (zip {
+    id = "33482";
+    file = "1240205/direnv-0.5.0.zip";
+    hash = "sha256-CF358mUozkKKhXp708ha/3O8N3P4yEdASujQb9tvx9Q=";
+  })
 ]

@@ -28,10 +28,10 @@
 
       # Each IDE also takes plugins = [ <archive derivations> ];
       jetbrains = {
-        # Rider and CLion are marked insecure in nixpkgs right now (CVEs);
-        # enabling them needs permitInsecure = true.
+        # Set to true to build an IDE that nixpkgs marks insecure.
         permitInsecure = false;
         intellij.enable = false; # Java, Kotlin
+        springPlugins = false; # Spring plugins for IntelliJ
         rider.enable = false; # C# / .NET
         pycharm.enable = false;
         webstorm.enable = false;

@@ -26,6 +26,7 @@
         permitInsecure = false;
         ideavimrc = ../../modules/apps/editors/jetbrains/ideavimrc; # linked at ~/.ideavimrc
         intellij.enable = true; # Java, Kotlin
+        springPlugins = true;
         rider.enable = false;
         pycharm.enable = false;
         webstorm.enable = false;

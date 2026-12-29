@@ -208,13 +208,16 @@ in
       };
     }) ides
     // {
+      springPlugins = lib.mkEnableOption "the Spring plugins in `./spring-plugins.nix` in IntelliJ IDEA";
+
       commonPlugins = lib.mkOption {
         type = lib.types.listOf lib.types.package;
         default = import ./plugins.nix { inherit pkgs; };
         defaultText = lib.literalMD "free plugins in `./plugins.nix`";
         description = ''
           Plugins added to every enabled IDE (IdeaVim and its extensions, Dracula Void
-          theme, Rainbow Brackets Lite, Discord presence), before its own `plugins`.
+          theme, Rainbow Brackets Lite, Discord presence, direnv Everywhere), before
+          its own `plugins`.
         '';
       };
 
@@ -239,10 +242,9 @@ in
       };
 
       permitInsecure = lib.mkEnableOption ''
-        building the enabled IDEs even when nixpkgs marks them insecure. At the
-        moment that is Rider and CLion (CVE-2026-111497 and CVE-2026-114938,
-        https://github.com/NixOS/nixpkgs/issues/590447); without this, enabling
-        them fails to evaluate with nixpkgs' own explanation
+        building the enabled IDEs even when nixpkgs marks them insecure;
+        without this, enabling such an IDE fails to evaluate with nixpkgs' own
+        explanation
       '';
     };
 
@@ -285,7 +287,15 @@ in
       environment.systemPackages = lib.concatLists (
         lib.mapAttrsToList (
           name: ide:
-          lib.optional cfg.${name}.enable (withPlugins ide.package (cfg.commonPlugins ++ cfg.${name}.plugins))
+          lib.optional cfg.${name}.enable (
+            withPlugins ide.package (
+              cfg.commonPlugins
+              ++ lib.optionals (name == "intellij" && cfg.springPlugins) (
+                import ./spring-plugins.nix { inherit pkgs; }
+              )
+              ++ cfg.${name}.plugins
+            )
+          )
         ) ides
       );
 
