@@ -2,9 +2,10 @@
 {
   myConfig.desktops = {
     niri.enable = true; # the niri-config flake's config.kdl and the Quickshell bar
+    niri.wallpaper = "/home/eclipxia/Pictures/wallpapers/Hospital.png";
 
     kitty.enable = true; # JetBrainsMono Nerd Font, Dracula colors on a black background
-    theme.monochrome.enable = true; # black and white dark GTK + Qt
+    theme.monochrome.enable = true; # dark grey GTK + Qt
     bluetooth.enable = true;
 
     printers = {
