@@ -11,6 +11,10 @@ in
   options.myConfig.apps.webBrowsers.brave = {
     enable = lib.mkEnableOption "brave";
 
+    nightly.enable = lib.mkEnableOption "Brave Nightly, next to or instead of stable Brave";
+
+    origin.enable = lib.mkEnableOption "Brave Origin, Brave without the AI, wallet, Rewards and VPN extras";
+
     extensions = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
@@ -24,8 +28,12 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ pkgs.brave ];
+  config = lib.mkIf (cfg.enable || cfg.nightly.enable || cfg.origin.enable) {
+    environment.systemPackages =
+      lib.optional cfg.enable pkgs.brave
+      ++ lib.optional cfg.origin.enable pkgs.brave-origin
+      ++ lib.optional cfg.nightly.enable (import ./nightly.nix { inherit pkgs; });
+    # Every Brave build reads this policy.
     environment.etc."brave/policies/managed/extensions.json" = lib.mkIf (cfg.extensions != [ ]) {
       text = builtins.toJSON {
         ExtensionInstallForcelist = map (

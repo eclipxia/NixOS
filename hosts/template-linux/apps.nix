@@ -86,6 +86,8 @@
       firefox.enable = false;
       # firefox.extensions = { ublock-origin = "uBlock0@raymondhill.net"; }; # slug = id
       brave.enable = false;
+      brave.nightly.enable = false;
+      brave.origin.enable = false;
       # brave.extensions = [ "eimadpbcbfnmbkopoojfekhnkhdbieeh" ]; # Chrome Web Store ids
       chromium.enable = false;
       # chromium.extensions = [ "ddkjiahejlhfcafbddmgiahcphecmpfh" ];

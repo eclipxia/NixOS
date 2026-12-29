@@ -71,6 +71,8 @@
       };
       brave = {
         enable = true;
+        nightly.enable = true;
+        origin.enable = true;
         extensions = [
           "ghmbeldphafepmbegfdlkpapadhbakde" # Proton Pass
           "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
