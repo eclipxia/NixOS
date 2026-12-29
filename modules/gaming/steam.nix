@@ -22,11 +22,23 @@ in
     dedicatedServer.enable = lib.mkEnableOption "hosting dedicated game servers from the local network";
     localTransfers.enable = lib.mkEnableOption "local network game transfers";
     gamescopeSession.enable = lib.mkEnableOption "a Steam Big Picture session in gamescope (pick it from the login manager)";
+    crashDumpMaxMiB = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = 256;
+      description = ''
+        Largest core dump kept when Steam or a game it started crashes;
+        systemd-coredump cuts off the rest. null leaves it unlimited.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
     programs.steam = {
       enable = true;
+      # ulimit -c counts in KiB, and everything Steam starts inherits it.
+      package = lib.mkIf (cfg.crashDumpMaxMiB != null) (
+        pkgs.steam.override { extraProfile = "ulimit -S -c ${toString (cfg.crashDumpMaxMiB * 1024)}"; }
+      );
       extraCompatPackages = lib.optional cfg.protonGE.enable pkgs.proton-ge-bin;
       protontricks.enable = cfg.protontricks.enable;
       gamescopeSession.enable = cfg.gamescopeSession.enable;
