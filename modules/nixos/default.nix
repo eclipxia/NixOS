@@ -38,6 +38,15 @@
   time.timeZone = "UTC"; # TODO: set yours
   i18n.defaultLocale = "en_US.UTF-8";
 
+  # 4.22.0 fails nixpkgs' metadata check, which looks the package up as
+  # "proton-vpn". Drop this once unstable builds it. Linux only: the macOS
+  # package is a prebuilt app.
+  nixpkgs.overlays = [
+    (_: prev: {
+      proton-vpn = prev.proton-vpn.overrideAttrs { dontCheckPythonMetadata = true; };
+    })
+  ];
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
