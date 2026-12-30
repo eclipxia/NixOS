@@ -2,6 +2,7 @@
 {
   myConfig.social = {
     telegram.enable = true;
+    signal.enable = true;
     vesktop = {
       enable = true; # Discord with Vencord
       # The module turns on a default set of plugins (modules/social/default.nix).
