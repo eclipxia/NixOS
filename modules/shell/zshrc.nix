@@ -83,8 +83,8 @@ lib.concatStrings [
           fi
           ssh -t ''${1:-macbook} "zsh -lc 'cd ~/git/NixOS && git pull --rebase --autostash && sudo -H darwin-rebuild switch --flake .#macbook'"
         }
-        alias rebuild='sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
-        alias update='nix flake update --flake ~/git/NixOS && sudo nixos-rebuild switch --flake ~/git/NixOS#$(hostname)'
+        alias rebuild='nixos-rebuild switch --sudo -L --flake ~/git/NixOS#$(hostname)'
+        alias update='nix flake update --flake ~/git/NixOS && nixos-rebuild switch --sudo -L --flake ~/git/NixOS#$(hostname)'
       ''
   )
   ''
