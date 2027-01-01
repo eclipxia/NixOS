@@ -34,6 +34,15 @@ in
     programs.nvf.settings = {
       imports = [ inputs.neovim-config.nvfModules.default ];
       neovimConfig.languages = cfg.languages;
+      # Without this nixd knows only plain NixOS, not a flake's own options.
+      vim.lsp.servers.nixd = lib.mkIf (cfg.languages.nix.enable or false) {
+        # The flake's directory first, so each flake gets its own server.
+        root_markers = lib.mkForce [
+          "flake.nix"
+          ".git"
+        ];
+        on_init = lib.generators.mkLuaInline (builtins.readFile ./nixd-flake.lua);
+      };
       # Enabling a theme under `themes` also makes nvf ignore the deprecated
       # vim.theme.name and .transparent that neovim-config still sets.
       vim.theme = {
