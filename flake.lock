@@ -311,6 +311,26 @@
         "type": "github"
       }
     },
+    "oxwc": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798688271,
+        "narHash": "sha256-vz/hHXwaF1zdJSzW9pIw6ZuPbNKOPPZSE0jvGmRuTbE=",
+        "owner": "tonybanters",
+        "repo": "oxwc",
+        "rev": "f28602895170509dd74ead48c48eb9100080a914",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tonybanters",
+        "repo": "oxwc",
+        "type": "github"
+      }
+    },
     "plugin-html-css": {
       "flake": false,
       "locked": {
@@ -398,11 +418,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798507139,
-        "narHash": "sha256-bWgbQhFWd9HeF9rLT4o91PZ/E26FK6+DHPdkxDnVB6c=",
+        "lastModified": 1798761335,
+        "narHash": "sha256-UMOU91NK76fwge02yJHj6ba9uvNpbC8Mxf+ZK1iHJRw=",
         "owner": "eclipxia",
         "repo": "quickshell-config",
-        "rev": "7803b1a0dba82a5992d213cfb0670fb8c2e729b7",
+        "rev": "9a3456e817c397a1284c8758e48059f4ea556971",
         "type": "github"
       },
       "original": {
@@ -426,6 +446,7 @@
         "nixpkgs": "nixpkgs",
         "nixpkgs-stable": "nixpkgs-stable",
         "nvf": "nvf",
+        "oxwc": "oxwc",
         "quickshell-config": "quickshell-config",
         "virt-nix": "virt-nix",
         "workmux": "workmux"

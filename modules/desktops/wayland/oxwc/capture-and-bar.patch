@@ -1,0 +1,254 @@
+diff --git a/lib/owl/src/render.c b/lib/owl/src/render.c
+index 317abb7..3538baa 100644
+--- a/lib/owl/src/render.c
++++ b/lib/owl/src/render.c
+@@ -837,6 +837,18 @@ static void owl_layer_surface_get_position(
+     }
+ }
+ 
++/* rofi, the clipboard menu and notifications, as in the niri config */
++static bool layer_blocked_out(owl_display *display, owl_layer_surface *ls) {
++    static const char *namespaces[] = {
++        "rofi", "quickshell-clipboard", "quickshell-notification-toasts",
++    };
++    if (display->current_render_target == OWL_RENDER_TARGET_OUTPUT || !ls->namespace) return false;
++    for (size_t i = 0; i < sizeof(namespaces) / sizeof(namespaces[0]); i++) {
++        if (strcmp(ls->namespace, namespaces[i]) == 0) return true;
++    }
++    return false;
++}
++
+ static void render_layer_surfaces(owl_display *display, owl_output *output, owl_layer layer) {
+     for (int i = 0; i < display->layer_surface_count; i++) {
+         owl_layer_surface *ls = display->layer_surfaces[i];
+@@ -846,7 +858,13 @@ static void render_layer_surfaces(owl_display *display, owl_output *output, owl_
+         if (ls->output != output) continue;
+         int x, y;
+         owl_layer_surface_get_position(ls, output, &x, &y);
+-        owl_render_surface_tree(display, ls->surface, output->x + x, output->y + y);
++        if (layer_blocked_out(display, ls)) {
++            int width, height;
++            owl_surface_get_size(ls->surface, &width, &height);
++            owl_render_rect(output->x + x, output->y + y, width, height, 0.0f, 0.0f, 0.0f, 1.0f);
++        } else {
++            owl_render_surface_tree(display, ls->surface, output->x + x, output->y + y);
++        }
+     }
+ }
+ 
+@@ -904,6 +922,65 @@ static void render_popups(owl_display *display, owl_output *output) {
+     }
+ }
+ 
++static void render_scene(owl_display *display, owl_output *output) {
++    if (display->locked) {
++        for (int i = 0; i < display->lock_surface_count; i++) {
++            owl_session_lock_surface *ls = display->lock_surfaces[i];
++            if (ls && ls->output == output && ls->surface && ls->surface->has_content) {
++                owl_render_surface_tree(display, ls->surface, output->x, output->y);
++            }
++        }
++    } else {
++        render_layer_surfaces(display, output, OWL_LAYER_BACKGROUND);
++        render_layer_surfaces(display, output, OWL_LAYER_BOTTOM);
++        render_windows(display, output, false);
++        render_layer_surfaces(display, output, OWL_LAYER_TOP);
++        render_windows(display, output, true);
++        render_popups(display, output);
++        render_layer_surfaces(display, output, OWL_LAYER_OVERLAY);
++    }
++
++    if (display->cursor_surface && display->cursor_surface->has_content) {
++        int cursor_x = (int)display->pointer_x - display->cursor_hotspot_x;
++        int cursor_y = (int)display->pointer_y - display->cursor_hotspot_y;
++        owl_render_surface(display, display->cursor_surface, cursor_x, cursor_y);
++    } else if (!display->cursor_hidden) {
++        owl_render_builtin_cursor(display, (int)display->pointer_x, (int)display->pointer_y);
++    }
++}
++
++static bool output_has_blocked_content(owl_display *display, owl_output *output) {
++    owl_window *window;
++    wl_list_for_each(window, &display->windows, link) {
++        if (window->mapped && window_on_output(window, output) &&
++            window->block_out_from != OWL_BLOCK_OUT_NONE) {
++            return true;
++        }
++    }
++    owl_render_target previous = display->current_render_target;
++    display->current_render_target = OWL_RENDER_TARGET_SCREENSHOT;
++    bool blocked = false;
++    for (int i = 0; i < display->layer_surface_count; i++) {
++        owl_layer_surface *ls = display->layer_surfaces[i];
++        if (ls->mapped && ls->output == output && layer_blocked_out(display, ls)) {
++            blocked = true;
++            break;
++        }
++    }
++    display->current_render_target = previous;
++    return blocked;
++}
++
++static void redraw_for(owl_display *display, owl_output *output, owl_render_target target) {
++    display->current_render_target = target;
++    glClear(GL_COLOR_BUFFER_BIT);
++    glEnable(GL_BLEND);
++    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
++    glUseProgram(shader_program);
++    render_scene(display, output);
++    glDisable(GL_BLEND);
++}
++
+ void owl_render_frame(owl_display *display, owl_output *output) {
+     if (!display || !output || display->headless) {
+         return;
+@@ -946,30 +1023,7 @@ void owl_render_frame(owl_display *display, owl_output *output) {
+     glUseProgram(shader_program);
+     glUniform2f(uniform_screen_size, (float)output->width, (float)output->height);
+ 
+-    if (display->locked) {
+-        for (int i = 0; i < display->lock_surface_count; i++) {
+-            owl_session_lock_surface *ls = display->lock_surfaces[i];
+-            if (ls && ls->output == output && ls->surface && ls->surface->has_content) {
+-                owl_render_surface_tree(display, ls->surface, output->x, output->y);
+-            }
+-        }
+-    } else {
+-        render_layer_surfaces(display, output, OWL_LAYER_BACKGROUND);
+-        render_layer_surfaces(display, output, OWL_LAYER_BOTTOM);
+-        render_windows(display, output, false);
+-        render_layer_surfaces(display, output, OWL_LAYER_TOP);
+-        render_windows(display, output, true);
+-        render_popups(display, output);
+-        render_layer_surfaces(display, output, OWL_LAYER_OVERLAY);
+-    }
+-
+-    if (display->cursor_surface && display->cursor_surface->has_content) {
+-        int cursor_x = (int)display->pointer_x - display->cursor_hotspot_x;
+-        int cursor_y = (int)display->pointer_y - display->cursor_hotspot_y;
+-        owl_render_surface(display, display->cursor_surface, cursor_x, cursor_y);
+-    } else if (!display->cursor_hidden) {
+-        owl_render_builtin_cursor(display, (int)display->pointer_x, (int)display->pointer_y);
+-    }
++    render_scene(display, output);
+ 
+     glDisable(GL_BLEND);
+ 
+@@ -983,38 +1037,8 @@ void owl_render_frame(owl_display *display, owl_output *output) {
+     }
+ 
+     if (has_pending_screencopy && !display->locked) {
+-        bool blocked = false;
+-        owl_window *sc_window;
+-        wl_list_for_each(sc_window, &display->windows, link) {
+-            if (sc_window->mapped && window_on_output(sc_window, output) &&
+-                should_block_out(OWL_RENDER_TARGET_SCREENSHOT, sc_window->block_out_from)) {
+-                blocked = true;
+-                break;
+-            }
+-        }
+-
+-        if (blocked) {
+-            display->current_render_target = OWL_RENDER_TARGET_SCREENSHOT;
+-
+-            glEnable(GL_BLEND);
+-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+-            glUseProgram(shader_program);
+-
+-            wl_list_for_each_reverse(sc_window, &display->windows, link) {
+-                if (sc_window->mapped && sc_window->surface && sc_window->surface->has_content &&
+-                    window_on_output(sc_window, output)) {
+-                    if (should_block_out(display->current_render_target, sc_window->block_out_from)) {
+-                        owl_render_rect(sc_window->x, sc_window->y, sc_window->width, sc_window->height, 0.0f, 0.0f, 0.0f, 1.0f);
+-                    } else {
+-                        owl_render_surface_tree(display, sc_window->surface,
+-                                                sc_window->x - sc_window->geometry_x,
+-                                                sc_window->y - sc_window->geometry_y);
+-                    }
+-                }
+-            }
+-
+-            glDisable(GL_BLEND);
+-        }
++        bool blocked = output_has_blocked_content(display, output);
++        if (blocked) redraw_for(display, output, OWL_RENDER_TARGET_SCREENSHOT);
+ 
+         for (int i = 0; i < display->screencopy_frame_count; i++) {
+             owl_screencopy_frame *frame = display->screencopy_frames[i];
+@@ -1023,24 +1047,7 @@ void owl_render_frame(owl_display *display, owl_output *output) {
+             }
+         }
+ 
+-        if (blocked) {
+-            display->current_render_target = OWL_RENDER_TARGET_OUTPUT;
+-
+-            glEnable(GL_BLEND);
+-            glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+-            glUseProgram(shader_program);
+-
+-            wl_list_for_each_reverse(sc_window, &display->windows, link) {
+-                if (sc_window->mapped && sc_window->surface && sc_window->surface->has_content &&
+-                    window_on_output(sc_window, output)) {
+-                    owl_render_surface_tree(display, sc_window->surface,
+-                                            sc_window->x - sc_window->geometry_x,
+-                                            sc_window->y - sc_window->geometry_y);
+-                }
+-            }
+-
+-            glDisable(GL_BLEND);
+-        }
++        if (blocked) redraw_for(display, output, OWL_RENDER_TARGET_OUTPUT);
+     }
+ 
+     if (!eglSwapBuffers(display->egl_display, output->egl_surface)) {
+diff --git a/src/ipc.c b/src/ipc.c
+index 9c935a9..2047ff2 100644
+--- a/src/ipc.c
++++ b/src/ipc.c
+@@ -1,5 +1,6 @@
+ #define _GNU_SOURCE
+ #include "oxwc.h"
++#include <stdint.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -58,6 +59,27 @@ static void ipc_send_windows(oxwc_ipc_client *client) {
+ 	ipc_send(client, "end");
+ }
+ 
++/* "client id output tags focused floating app_id title", tab separated */
++static void ipc_send_clients(oxwc_ipc_client *client) {
++	oxwc_server *server = client->server;
++	for (oxwc_toplevel *t = server->toplevels; t; t = t->next) {
++		bool focused = false;
++		for (int i = 0; i < server->output_count; i++) {
++			if (server->output_states[i].output == server->active_output)
++				focused = server->output_states[i].focused == t;
++		}
++		char line[768];
++		snprintf(line, sizeof(line), "client\t%u\t%s\t%u\t%d\t%d\t%s\t%.400s",
++		         (unsigned)(uintptr_t)t,
++		         t->output && t->output->name ? t->output->name : "",
++		         t->tags, focused, t->is_floating,
++		         t->window->app_id ? t->window->app_id : "",
++		         t->window->title ? t->window->title : "");
++		ipc_send(client, line);
++	}
++	ipc_send(client, "end");
++}
++
+ static void ipc_send_keybinds(oxwc_ipc_client *client) {
+ 	oxwc_server *server = client->server;
+ 	for (int i = 0; i < server->config.keybind_count; i++) {
+@@ -173,6 +195,11 @@ static bool ipc_handle_line(oxwc_ipc_client *client, char *line) {
+ 		return client->subscribed;
+ 	}
+ 
++	if (strcmp(cmd, "clients") == 0) {
++		ipc_send_clients(client);
++		return client->subscribed;
++	}
++
+ 	if (strcmp(cmd, "keybinds") == 0) {
+ 		ipc_send_keybinds(client);
+ 		return client->subscribed;

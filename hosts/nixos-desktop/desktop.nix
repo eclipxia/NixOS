@@ -4,6 +4,8 @@
     niri.enable = true; # the niri-config flake's config.kdl and the Quickshell bar
     niri.wallpaper = "/home/eclipxia/Pictures/wallpapers/Hospital.png";
 
+    oxwc.enable = true; # second session to pick at login; config in modules/desktops/wayland/oxwc
+
     kitty.enable = true; # JetBrainsMono Nerd Font, Dracula colors on a black background
     theme.monochrome.enable = true; # dark grey GTK + Qt
     bluetooth.enable = true;

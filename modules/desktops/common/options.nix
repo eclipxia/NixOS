@@ -12,6 +12,7 @@ let
   wayland = [
     "hyprland"
     "niri"
+    "oxwc"
     "sway"
   ];
   anyWayland = lib.any (n: cfg.${n}.enable) wayland;

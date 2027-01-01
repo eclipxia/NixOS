@@ -10,6 +10,7 @@
     ./printers
     ./wayland/hyprland
     ./wayland/niri
+    ./wayland/oxwc
     ./wayland/sway
     ./x11
   ];
