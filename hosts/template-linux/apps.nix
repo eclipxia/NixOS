@@ -3,6 +3,7 @@
     editors = {
       neovim = {
         enable = false;
+        # theme = "dracula"; # any nvf theme: catppuccin, tokyonight, gruvbox, ...
         languages = {
           nix.enable = false;
           web.enable = false;

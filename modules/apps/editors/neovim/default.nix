@@ -3,6 +3,7 @@
 #   myConfig.apps.editors.neovim.enable = true;
 #   myConfig.apps.editors.neovim.languages.{nix,web,csharp,java,sql}.enable = true;
 #   myConfig.apps.editors.neovim.languages.sql.dialect = "postgres"; # default "tsql"
+#   myConfig.apps.editors.neovim.theme = "catppuccin"; # default "dracula"
 {
   config,
   inputs,
@@ -20,6 +21,12 @@ in
       default = { };
       description = "Passed to neovim-config's neovimConfig.languages.";
     };
+    theme = lib.mkOption {
+      type = lib.types.str;
+      default = "dracula";
+      example = "catppuccin";
+      description = "Neovim colorscheme, by its name in nvf's vim.theme.themes. The background is transparent.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -27,6 +34,15 @@ in
     programs.nvf.settings = {
       imports = [ inputs.neovim-config.nvfModules.default ];
       neovimConfig.languages = cfg.languages;
+      # Enabling a theme under `themes` also makes nvf ignore the deprecated
+      # vim.theme.name and .transparent that neovim-config still sets.
+      vim.theme = {
+        default = cfg.theme;
+        themes.${cfg.theme} = {
+          enable = true;
+          setupOpts.transparent = true;
+        };
+      };
     };
     environment.variables.EDITOR = "nvim";
   };
