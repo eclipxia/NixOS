@@ -30,6 +30,7 @@
         ideavimrc = ../../modules/apps/editors/jetbrains/ideavimrc; # linked at ~/.ideavimrc
         intellij.enable = true; # Java, Kotlin
         springPlugins = true;
+        rider.enable = true;
       };
     };
 
