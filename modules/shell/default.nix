@@ -178,6 +178,10 @@ in
     })
 
     (lib.mkIf cfg.zsh.enable {
+      # enableCompletion = false below also drops these two, so add them back.
+      environment.pathsToLink = [ "/share/zsh" ];
+      environment.systemPackages = [ pkgs.nix-zsh-completions ];
+
       programs.zsh = {
         enable = true;
         # The zshrc runs its own compinit (with its own dump file), so the
