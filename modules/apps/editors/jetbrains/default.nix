@@ -124,7 +124,11 @@ let
           '';
         })
       else
-        withIde;
+        withIde.overrideAttrs (old: {
+          # addPlugins patches the whole IDE again. Rider carries a debugger
+          # agent for Android devices that links Android's liblog.
+          autoPatchelfIgnoreMissingDeps = (old.autoPatchelfIgnoreMissingDeps or [ ]) ++ [ "liblog.so" ];
+        });
 
   # Config dir prefix under ~/.config/JetBrains (<prefix><major>.<minor>).
   configPrefix = {
