@@ -1,4 +1,5 @@
 # Pick window managers; portals, audio, polkit and the login manager follow.
+{ pkgs, ... }:
 {
   myConfig.desktops = {
     niri.enable = true; # the niri-config flake's config.kdl and the Quickshell bar
@@ -8,6 +9,8 @@
 
     kitty.enable = true; # JetBrainsMono Nerd Font, Dracula colors on a black background
     theme.monochrome.enable = true; # dark grey GTK + Qt
+    cursor.package = pkgs.capitaine-cursors;
+    cursor.theme = "capitaine-cursors"; # or "capitaine-cursors-white"
     bluetooth.enable = true;
 
     printers = {
