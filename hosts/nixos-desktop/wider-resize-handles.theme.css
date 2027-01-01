@@ -1,0 +1,8 @@
+/**
+ * @name Wider resize handles
+ * @description Makes Discord's 4px panel resize edges easier to grab.
+ */
+[class*="sidebarResizeHandle"],
+.resizeHandle_58b0l2 {
+  width: 12px !important;
+}
