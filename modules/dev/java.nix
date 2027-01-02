@@ -22,13 +22,39 @@ let
   newest = lib.last (lib.sort lib.versionOlder cfg.versions);
   default = if cfg.default != null then cfg.default else newest;
 
+  # JavaFX jars (the Future installer) bring their own native libraries, which
+  # load these from the system.
+  jarLibs = lib.makeLibraryPath (
+    with pkgs;
+    [
+      atk
+      cairo
+      fontconfig
+      freetype
+      gdk-pixbuf
+      glib
+      gtk3
+      libGL
+      libx11
+      libxtst
+      libxxf86vm
+      pango
+    ]
+  );
+
+  # `java-jar app.jar`: the default JDK, set up for graphical jars.
+  javaJar = pkgs.writeShellScriptBin "java-jar" ''
+    export _JAVA_AWT_WM_NONREPARENTING=1 LD_LIBRARY_PATH=${jarLibs}
+    exec ${jdks.${default}.home}/bin/java -jar "$@"
+  '';
+
   # Double-clicking a .jar runs it with the default JDK (Linux only: darwin
   # has no xdg options). Console-only jars show no window; run those from a
   # terminal.
   jarLauncher = pkgs.makeDesktopItem {
     name = "java-jar";
     desktopName = "Java (run JAR)";
-    exec = "env _JAVA_AWT_WM_NONREPARENTING=1 ${jdks.${default}.home}/bin/java -jar %f";
+    exec = "${lib.getExe javaJar} %f";
     mimeTypes = [
       "application/x-java-archive"
       "application/java-archive"
@@ -85,7 +111,10 @@ in
 
     (lib.mkIf (cfg.versions != [ ]) (
       lib.optionalAttrs (options ? xdg) {
-        environment.systemPackages = [ jarLauncher ];
+        environment.systemPackages = [
+          javaJar
+          jarLauncher
+        ];
         # Swing/AWT windows are blank under non-reparenting WMs (niri via
         # xwayland-satellite) without this.
         environment.sessionVariables._JAVA_AWT_WM_NONREPARENTING = "1";
