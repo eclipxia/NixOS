@@ -17,6 +17,18 @@
       ffmpegthumbs
       breeze-icons # icon theme outside Plasma
       qtwayland
+      # jar.png as the icon of jar files
+      (pkgs.runCommandLocal "jar-icon" { } ''
+        install -Dm644 ${./jar.png} $out/share/icons/hicolor/512x512/mimetypes/jar-file.png
+      '')
+      (pkgs.writeTextDir "share/mime/packages/jar-icon.xml" ''
+        <?xml version="1.0" encoding="UTF-8"?>
+        <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+          <mime-type type="application/java-archive">
+            <icon name="jar-file"/>
+          </mime-type>
+        </mime-info>
+      '')
     ];
   };
 }
