@@ -206,11 +206,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798658977,
-        "narHash": "sha256-S+pg8hDlGrhREPvhINp8VeY3SXWHZNw4eKPuoFrYS78=",
+        "lastModified": 1798869858,
+        "narHash": "sha256-1nrL0SdC2RxLSxXXZqzDvkCidMaaTi0pWcn3cm5nZkI=",
         "owner": "eclipxia",
         "repo": "niri-config",
-        "rev": "6c1f001b4d8f02bf1cd656579f53af77dafb90ff",
+        "rev": "64c76bc46bd8f887065a31d615e506ec0af5263b",
         "type": "github"
       },
       "original": {
@@ -418,11 +418,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798761335,
-        "narHash": "sha256-UMOU91NK76fwge02yJHj6ba9uvNpbC8Mxf+ZK1iHJRw=",
+        "lastModified": 1798869856,
+        "narHash": "sha256-DotioUq2cc5ACr394f5oYQZT7XjjxwNldOQ/pM6dUMk=",
         "owner": "eclipxia",
         "repo": "quickshell-config",
-        "rev": "9a3456e817c397a1284c8758e48059f4ea556971",
+        "rev": "430fc02138d9b5af856f537ab7ac033619bb7736",
         "type": "github"
       },
       "original": {
