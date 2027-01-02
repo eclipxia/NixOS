@@ -3,8 +3,20 @@
   inputs,
   lib,
   pkgs,
+  username,
   ...
 }:
+let
+  # Launcher entry for a downloaded jar; `java-jar` is from modules/dev/java.nix.
+  jarApp =
+    name: desktopName: jar:
+    pkgs.makeDesktopItem {
+      inherit name desktopName;
+      exec = "java-jar /home/${username}/Downloads/${jar}";
+      path = "/home/${username}/Downloads";
+      icon = "jar-file";
+    };
+in
 {
   myConfig.apps = {
     editors = {
@@ -171,6 +183,9 @@
   '';
 
   myConfig.user.packages = with pkgs; [
+    (jarApp "future-installer" "Future Installer" "Installer.jar")
+    (jarApp "rusherhack-installer" "RusherHack Installer" "RusherHackInstaller.jar")
+
     # desktop
     mpv
     vlc
